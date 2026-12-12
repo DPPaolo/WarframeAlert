@@ -1,7 +1,7 @@
 # coding=utf-8
 from unittest.mock import patch
 
-from PyQt6 import QtWidgets
+from PyQt6 import QtWidgets, QtCore
 
 from warframeAlert.components.tab.NewsWidgetTab import NewsWidgetTab, get_localized_text, \
     get_news_tooltip, get_news_info, clean_image_url
@@ -93,6 +93,23 @@ class TestNewsWidgetTab():
             for position, expected in zip(get_positions(count), many):
                 assert position[1] == expected[1]
                 assert abs(position[0] - expected[0]) <= 15
+
+    def test_no_popup_windows_while_loading(self, _) -> None:
+        windows = []
+
+        class Spy(QtCore.QObject):
+            def eventFilter(self, obj, event) -> bool:
+                if (event.type() == QtCore.QEvent.Type.Show and obj.isWidgetType() and obj.isWindow()):
+                    windows.append(obj)
+                return False
+
+        tab = NewsWidgetTab()
+        spy = Spy()
+        app.installEventFilter(spy)
+        tab.parse_news([create_news("1", EventLiveUrl="https://live")])
+        app.processEvents()
+        app.removeEventFilter(spy)
+        assert windows == []
 
     def test_dates_and_live_link_on_card(self, _) -> None:
         tab = NewsWidgetTab()

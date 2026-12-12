@@ -74,7 +74,6 @@ class CommonImageButton():
 
     def set_live_url(self, text: str, url: str) -> None:
         self.liveLabel.setText('<a href="' + html.escape(url) + '">' + html.escape(text) + '</a>')
-        self.liveLabel.show()
 
     def highlight(self) -> None:
         color = QtGui.QColor(255, 193, 7)
@@ -107,3 +106,5 @@ class CommonImageButton():
 
     def show(self) -> None:
         self.news_button.show()
+        if (self.liveLabel.text()):
+            self.liveLabel.show()
