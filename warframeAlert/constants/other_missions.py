@@ -211,6 +211,8 @@ SEASON_CHALLENGE = {
         "Tocca a Te", "Termina una partita di Komi su Duviri", 1000),
     "/Lotus/Types/Challenges/Seasons/Daily/SeasonDailyFeedMeMore": (
         "Nutrimi di Più", "Alimenta il Maw a Duviri", 1000),
+    "/Lotus/Types/Challenges/Seasons/Daily/SeasonDailyArtist": (
+        "Artista", "Personalizza i colori dell'Equipaggiamento", 1000),
 
 
     # WEEKLY
@@ -430,6 +432,10 @@ SEASON_CHALLENGE = {
         "Soggetto di Prova", "Completa un'Archimedea Profonda o Archimedea Temporale", 7000),
     "/Lotus/Types/Challenges/Seasons/WeeklyHard/SeasonWeeklyHardKillTank": (
         "Blindato", "Sconfiggi un carro armato Effervon H-09", 7000),
+    "/Lotus/Types/Challenges/Seasons/WeeklyHard/SeasonWeeklyHardGoingDown": (
+        "Discesa", "Sconfiggi Roathe nella Descendia", 7000),
+    "/Lotus/Types/Challenges/Seasons/WeeklyHard/SeasonWeeklyHardHighGround": (
+        "In Alto", "Chiudi 12 Rotture nelle maree Void", 7000),
 
 
     # WEEKLY PERMANENT

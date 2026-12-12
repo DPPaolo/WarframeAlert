@@ -711,6 +711,7 @@ ITEM_NAME_IT = {
     "/Lotus/StoreItems/Upgrades/Skins/Sigils/PrismaLotusFlamesSigil": "Sigillo Prisma Lotus Flame",
     "/Lotus/StoreItems/Upgrades/Skins/Sigils/1999DrippySigil": "Sigillo Drippy",
     "/Lotus/StoreItems/Upgrades/Skins/Sigils/EvilBaroNecraloidSigil": "Sigillo Necraloid Eskhatos",
+    "/Lotus/StoreItems/Upgrades/Skins/Clan/EvilBaroHaloBadgeItem": "Sekhhara Eskhatos",
 
 
     # Glyphs
@@ -762,7 +763,10 @@ ITEM_NAME_IT = {
     "/Lotus/StoreItems/Types/StoreItems/AvatarImages/AvatarImageSingingLotusGlyph":
         "Glifo Lotus Cantante della Comunità",
     "/Lotus/StoreItems/Types/StoreItems/AvatarImages/TenYearAnniversaryWeek4Glyph": "Glifo Revocazone Jack o'Naut",
-
+    "/Lotus/StoreItems/Types/StoreItems/AvatarImages/ImageBaroKiteerEvil": "Glifo Baro Ki'Teer Eskhatos",
+    "/Lotus/StoreItems/Types/StoreItems/AvatarImages/AvatarImageEvilBaroIcon": "Glifo Ki'Teer Ride Ultimo",
+    "/Lotus/StoreItems/Types/StoreItems/AvatarImages/Factions/GlyphFactionOrokin": "Glifo Orokin",
+    "/Lotus/StoreItems/Types/StoreItems/AvatarImages/CNY2023RabbitGlyph": "Glifo Guimao",
 
 
     # Skins
@@ -845,7 +849,8 @@ ITEM_NAME_IT = {
     "/Lotus/StoreItems/Upgrades/Skins/Dagath/DagathImmortalSkin": "Skin Dagath Immortal",
     "/Lotus/Types/StoreItems/Packages/OperatorDrifterDexBundle": "Tuta Dex per Operatore e Drifter",
     "/Lotus/StoreItems/Upgrades/Skins/Weapons/Pistols/ZylokExilisSkin":"Skin Zylok Elixis",
-
+    "/Lotus/StoreItems/Upgrades/Skins/Necramech/MechWeapon/EvilBaroMausolonSkin": "Skin Mausolon Eskhatos",
+    "/Lotus/StoreItems/Upgrades/Skins/Odalisk/ProteaImmortalSkin": "Protea Immortal Skin",
 
     # Sugatra
     "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/BaroInarosMeleeDangle": "Sugatra Anpu",
@@ -854,7 +859,7 @@ ITEM_NAME_IT = {
     "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/BaroMeleeDangle": "Ki'Teer Sugatra",
     "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/MoonWarfanSugatraMeleeDangle": "Sugatra Renayla",
     "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/PumpkinMeleeDangle": "Sugatra Portachiavi Jack o'Naut",
-
+    "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/EvilBaroSugatraMeleeDangle": "Sugatra Eskhatos",
 
     # Syandanas
     "/Lotus/StoreItems/Upgrades/Skins/Scarves/DexScarf": "Syandana Dex Nouchali",
@@ -977,6 +982,9 @@ ITEM_NAME_IT = {
         "Maniche Tuta Equipaggiamento Masker's Theodolite",
     "/Lotus/StoreItems/Upgrades/Skins/Operator/Leggings/LeggingsAdultNovaEngineer":
         "Pantaloni Tuta Equipaggiamento Masker's Theodolite",
+    "/Lotus/StoreItems/Upgrades/Skins/Necramech/EvilBaroNecramechSkin":"Skin Necramech Eskhatos",
+    "/Lotus/StoreItems/Upgrades/Skins/Armor/EvilBaroArmour/EvilBaroArmourA": "Spallacci Eskhatos",
+    "/Lotus/StoreItems/Upgrades/Skins/Parazon/EvilBaroParazonSkin": "Skin Parazon Eskhatos",
 
 
     # Ephemera
@@ -987,6 +995,7 @@ ITEM_NAME_IT = {
     "/Lotus/StoreItems/Upgrades/Skins/Effects/LotusFlowers": "Lotus Ephemera",
     "/Lotus/StoreItems/Upgrades/Skins/Effects/AvatarSmokeA": "Smoke Ephemera",
     "/Lotus/StoreItems/Upgrades/Skins/Effects/BaroEvilEphemera": "Ephemera Ki'Teer Eskhatos",
+    "/Lotus/StoreItems/Upgrades/Skins/Effects/BaroEvilEphemeraB": "Ephemera Ki'Teer Eskhatos",
 
 
     # Decorations
@@ -1083,6 +1092,9 @@ ITEM_NAME_IT = {
     "/Lotus/StoreItems/Types/Items/ShipDecos/Plushies/Plushy2021QTCC": "Floof Kuaka Conquera",
     "/Lotus/StoreItems/Types/Items/ShipDecos/Plushies/Plushy2022QTCC": "Floof Sawgaw Conquera",
     "/Lotus/StoreItems/Types/Items/ShipDecos/Plushies/PlushyVirminkQTCC": "Floof Virmink Conquera",
+    "/Lotus/StoreItems/Types/Items/ShipDecos/Plushies/PlushyBaroEvil": "Floof Ki'Teer Eskhatos",
+    "/Lotus/StoreItems/Types/Items/ShipDecos/Tau/LisetPropBaroKiTeerXenofloraPedestal":
+        "Decorazione Piedistallo Xenoflora",
 
     # Sentinels
     "/Lotus/StoreItems/Types/Sentinels/SentinelPowersuits/PrismaShadePowerSuit": "Prisma Shade",
