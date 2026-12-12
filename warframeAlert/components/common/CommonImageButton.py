@@ -48,6 +48,8 @@ class CommonImageButton():
             res = self.common_image.set_image(image_path, url)
             if (not res):
                 self.common_image.set_image(default_image)
+                if (self.common_image.downloader_thread is not None):
+                    self.common_image.downloader_thread.download_completed.connect(self.update_image_news_button)
         self.update_image_news_button()
 
     def update_image_news_button(self) -> None:
