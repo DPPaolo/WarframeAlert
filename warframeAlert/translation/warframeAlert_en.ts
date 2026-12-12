@@ -1737,11 +1737,6 @@
         <translation>No News Available</translation>
     </message>
     <message>
-        <location filename="../components/tab/NewsWidgetTab.py" line="79"/>
-        <source>noContest</source>
-        <translation>No News Available</translation>
-    </message>
-    <message>
         <location filename="../components/tab/NewsWidgetTab.py" line="106"/>
         <source>newsError</source>
         <translation>Error on the news</translation>
@@ -1802,14 +1797,24 @@
         <translation>With priority</translation>
     </message>
     <message>
-        <location filename="../components/tab/NewsWidgetTab.py" line="200"/>
-        <source>onlyMobile</source>
-        <translation>Only for Mobile</translation>
-    </message>
-    <message>
         <location filename="../components/tab/NewsWidgetTab.py" line="74"/>
         <source>communityLabel</source>
         <translation>Community</translation>
+    </message>
+    <message>
+        <location filename="../components/tab/NewsWidgetTab.py" line="74"/>
+        <source>mobileLabel</source>
+        <translation>Mobile Only</translation>
+    </message>
+    <message>
+        <location filename="../components/tab/NewsWidgetTab.py" line="74"/>
+        <source>permanentLabel</source>
+        <translation>Useful Links</translation>
+    </message>
+    <message>
+        <location filename="../components/tab/NewsWidgetTab.py" line="90"/>
+        <source>endHidden</source>
+        <translation>hidden</translation>
     </message>
 </context>
 <context>

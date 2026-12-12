@@ -1,4 +1,5 @@
 # coding=utf-8
+import html
 import webbrowser
 
 from PyQt6 import QtGui, QtWidgets, QtCore
@@ -29,10 +30,17 @@ class CommonImageButton():
         self.news_button.setPalette(self.palette)
         self.news_button.setFlat(True)
 
+        self.infoLabel = QtWidgets.QLabel("")
+        self.liveLabel = QtWidgets.QLabel("")
+        self.liveLabel.setOpenExternalLinks(True)
+        self.liveLabel.hide()
+
         self.NewsBox = QtWidgets.QVBoxLayout()
 
         self.NewsBox.addWidget(self.news_button)
         self.NewsBox.addWidget(self.newsLabel)
+        self.NewsBox.addWidget(self.infoLabel)
+        self.NewsBox.addWidget(self.liveLabel)
         self.news_button.clicked.connect(self.open_link)
 
     def get_news_id(self) -> str:
@@ -58,6 +66,29 @@ class CommonImageButton():
 
     def set_text_news_button(self, mess: str) -> None:
         self.newsLabel.setText(mess)
+
+    def set_info_news(self, info: str) -> None:
+        self.infoLabel.setText(info)
+        if (not info):
+            self.infoLabel.hide()
+
+    def set_live_url(self, text: str, url: str) -> None:
+        self.liveLabel.setText('<a href="' + html.escape(url) + '">' + html.escape(text) + '</a>')
+        self.liveLabel.show()
+
+    def highlight(self) -> None:
+        color = QtGui.QColor(255, 193, 7)
+        glow = QtWidgets.QGraphicsDropShadowEffect(self.news_button)
+        glow.setColor(color)
+        glow.setOffset(0, 0)
+        glow.setBlurRadius(20)
+        self.news_button.setGraphicsEffect(glow)
+
+        self.newsLabel.setStyleSheet("color: " + color.name())
+
+    def is_downloading(self) -> bool:
+        thread = self.common_image.downloader_thread
+        return thread is not None and thread.isRunning()
 
     def set_news_url(self, url: str) -> None:
         self.url = url

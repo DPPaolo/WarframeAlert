@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 from PyQt6 import QtWidgets
 
-from warframeAlert.components.tab.NewsWidgetTab import NewsWidgetTab, get_localized_text, get_news_type, \
-    get_news_tooltip, clean_image_url
+from warframeAlert.components.tab.NewsWidgetTab import NewsWidgetTab, get_localized_text, \
+    get_news_tooltip, get_news_info, clean_image_url
 from warframeAlert.services.optionHandlerService import OptionsHandler
 
 app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -13,11 +13,15 @@ LONG_URL = "https://forums.warframe.com/topic/1234-a-very-long-title with a spac
 
 
 def create_news(news_id: str, **other) -> dict:
-    news = {'_id': {'$oid': news_id},
+    news = {'_id': {'$oid': news_id}, 'Date': create_date("1500000000000"),
             'Messages': [{'LanguageCode': 'en', 'Message': 'English'}, {'LanguageCode': 'it', 'Message': 'Italiano'}],
             'Prop': 'https://forums.warframe.com/topic/1'}
     news.update(other)
     return news
+
+
+def create_date(milliseconds: str) -> dict:
+    return {'$date': {'$numberLong': milliseconds}}
 
 
 def create_upgrade(upgrade_id: str, end: str) -> dict:
@@ -26,7 +30,6 @@ def create_upgrade(upgrade_id: str, end: str) -> dict:
             'OperationType': 'MULTIPLY', 'Value': 2}
 
 
-# Images are never downloaded during tests
 @patch("warframeAlert.components.common.CommonImageButton.CommonImageButton.set_image_news")
 class TestNewsWidgetTab():
 
@@ -38,10 +41,59 @@ class TestNewsWidgetTab():
         assert get_localized_text(entries[:1], 'Message', 'it') == "English"
         assert get_localized_text([{'LanguageCode': 'fr', 'Message': 'F'}], 'Message', 'it') == ""
 
-    def test_news_type(self, _) -> None:
-        assert get_news_type("", "") == 2
-        assert get_news_type("", "https://www.youtube.com/watch") == 2
-        assert get_news_type("", "https://forums.warframe.com/topic/1") == 1
+    def test_sections(self, _) -> None:
+        tab = NewsWidgetTab()
+        permanent = create_news("4", Community=True, MobileOnly=True)
+        del permanent['Date']
+        tab.parse_news([create_news("1", Prop="https://www.warframe.com/tau"), create_news("2", Community=True),
+                        create_news("3", Community=True, MobileOnly=True), permanent])
+        ids = {key: [news.get_news_id() for news in value] for key, value in tab.alerts['Events'].items()}
+        assert ids == {'News': ["1"], 'Community': ["2"], 'Mobile': ["3"], 'Permanent': ["4"]}
+        assert tab.alerts['Events']['Permanent'][0].infoLabel.text() == ""
+
+    def test_tooltip_has_no_dates(self, _) -> None:
+        tooltip = get_news_tooltip(create_news("1", EventEndDate=create_date("2000000000000"), MobileOnly=True))
+        assert len(tooltip.split("\n")) == 1
+
+    def test_newest_first(self, _) -> None:
+        tab = NewsWidgetTab()
+        data = [create_news("old", Date=create_date("1000000000000")),
+                create_news("new", Date=create_date("2000000000000"))]
+        tab.parse_news(data)
+        assert [news.get_news_id() for news in tab.alerts['Events']['News']] == ["new", "old"]
+        assert tab.grids['News'].itemAtPosition(1, 0).layout() is tab.alerts['Events']['News'][0].NewsBox
+
+    def test_priority_news_first_and_highlighted(self, _) -> None:
+        tab = NewsWidgetTab()
+        tab.parse_news([create_news("new", Date=create_date("2000000000000")), create_news("important", Priority=True)])
+        cards = tab.alerts['Events']['News']
+        assert [news.get_news_id() for news in cards] == ["important", "new"]
+        assert cards[0].news_button.graphicsEffect() is not None
+        assert cards[1].news_button.graphicsEffect() is None
+
+    def test_hidden_end_date_is_marked(self, _) -> None:
+        end = create_date("2000000000000")
+        hidden = get_news_info(create_news("1", EventEndDate=end, HideEndDateModifier=True))
+        assert hidden == get_news_info(create_news("1", EventEndDate=end)) + " (endHidden)"
+
+    def test_dates_and_live_link_on_card(self, _) -> None:
+        tab = NewsWidgetTab()
+        tab.parse_news([create_news("1", EventEndDate=create_date("2000000000000"), EventLiveUrl="https://live?a&b")])
+        card = tab.alerts['Events']['News'][0]
+        assert len(card.infoLabel.text().split("\n")) == 2
+        assert 'href="https://live?a&amp;b"' in card.liveLabel.text()
+        assert not card.liveLabel.isHidden()
+
+    def test_changed_news_is_updated_without_new_notification(self, _) -> None:
+        tab = NewsWidgetTab()
+        with patch.object(tab, "notify_news") as notify:
+            tab.parse_news([create_news("1")])
+            first = tab.alerts['Events']['News'][0]
+            tab.parse_news([create_news("1")])
+            assert tab.alerts['Events']['News'][0] is first
+            tab.parse_news([create_news("1", Messages=[{'LanguageCode': 'it', 'Message': 'Nuovo'}])])
+            assert tab.alerts['Events']['News'][0].get_title() == "Nuovo"
+            assert [len(call.args[0]) for call in notify.call_args_list] == [1, 0, 0]
 
     def test_tooltip_lines(self, _) -> None:
         tooltip = get_news_tooltip(create_news("1", EventLiveUrl="https://live"))
@@ -63,13 +115,13 @@ class TestNewsWidgetTab():
         tab.parse_news(data)
         tab.parse_news(data)
         assert len(tab.alerts['Events']['News']) == 3
-        assert len(tab.alerts['Events']['Contest']) == 1
+        assert len(tab.alerts['Events']['Community']) == 1
         tab.parse_news(data[2:])
         assert [news.get_news_id() for news in tab.alerts['Events']['News']] == ["3", "4"]
-        assert tab.alerts['Events']['Contest'] == []
-        assert tab.grid.itemAtPosition(1, 0).layout() is tab.alerts['Events']['News'][0].NewsBox
-        assert tab.grid.itemAtPosition(1, 1).layout() is tab.alerts['Events']['News'][1].NewsBox
-        assert not tab.NoNewsOtherLabel.isHidden()
+        assert tab.alerts['Events']['Community'] == []
+        assert tab.grids['News'].itemAtPosition(1, 0).layout() is tab.alerts['Events']['News'][0].NewsBox
+        assert tab.grids['News'].itemAtPosition(1, 1).layout() is tab.alerts['Events']['News'][1].NewsBox
+        assert not tab.empty_labels['Community'].isHidden()
 
     def test_malformed_news_does_not_stop_others(self, _) -> None:
         tab = NewsWidgetTab()

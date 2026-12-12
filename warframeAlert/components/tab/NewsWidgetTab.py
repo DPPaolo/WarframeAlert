@@ -1,4 +1,6 @@
 # coding=utf-8
+import json
+
 from PyQt6 import QtWidgets, QtCore, QtGui
 
 from warframeAlert.components.common.CommonImageButton import CommonImageButton
@@ -28,92 +30,83 @@ def clean_image_url(url: str) -> str:
     return url.replace(" ", "").split("?")[0]
 
 
-def get_news_tooltip(news: dict) -> str:
-    def get_date(key: str) -> str:
-        try:
-            return timeUtils.get_time(news[key]['$date']['$numberLong'])
-        except KeyError:
-            return "???"
+def get_news_date(news: dict, key: str) -> str:
+    try:
+        return timeUtils.get_time(news[key]['$date']['$numberLong'])
+    except KeyError:
+        return "???"
 
-    lines = [translate("newsWidgetTab", "newsInit") + " " + get_date('Date')]
+
+def get_news_timestamp(news: dict) -> int:
+    try:
+        return int(news['Date']['$date']['$numberLong'])
+    except KeyError:
+        return 0
+
+
+def get_news_info(news: dict) -> str:
+    lines = []
+    if ('Date' in news):
+        lines.append(translate("newsWidgetTab", "newsInit") + " " + get_news_date(news, 'Date'))
     if ('EventStartDate' in news):
-        lines.append(translate("newsWidgetTab", "eventInit") + " " + get_date('EventStartDate'))
+        lines.append(translate("newsWidgetTab", "eventInit") + " " + get_news_date(news, 'EventStartDate'))
     if ('EventEndDate' in news):
-        lines.append(translate("newsWidgetTab", "eventEnd") + " " + get_date('EventEndDate'))
-    if ('EventLiveUrl' in news):
-        lines.append(translate("newsWidgetTab", "newsSite") + ": " + news['EventLiveUrl'])
-    lines.append(translate("newsWidgetTab", "priority") + ": " + bool_to_yes_no(news.get('Priority', False)))
-    lines.append(translate("newsWidgetTab", "onlyMobile") + ": " + bool_to_yes_no(news.get('MobileOnly', False)))
+        end = translate("newsWidgetTab", "eventEnd") + " " + get_news_date(news, 'EventEndDate')
+        if (news.get('HideEndDateModifier')):
+            end += " (" + translate("newsWidgetTab", "endHidden") + ")"
+        lines.append(end)
     return "\n".join(lines)
 
 
-def get_news_type(message: str, url: str) -> int:
-    url = url.lower().replace("\n", "")
-    if (url == ""):  # No URL available
-        return 2
-    elif ("www.youtube.com" in url):  # YouTube
-        return 2
-    elif ("prime" in url and "access" in url):  # Prime Access
-        return 1
-    elif ("tennocon" in url):  # Tennocon
-        return 1
-    elif ("contest" in url or "contest" in message):  # Contest
-        return 2
-    elif ("forums.warframe.com" in url):  # Hotfix and in Game Events
-        return 1
-    elif ("update" in url):
-        return 1
-    else:
-        return 2
+def get_news_tooltip(news: dict) -> str:
+    lines = []
+    if ('EventLiveUrl' in news):
+        lines.append(translate("newsWidgetTab", "newsSite") + ": " + news['EventLiveUrl'])
+    lines.append(translate("newsWidgetTab", "priority") + ": " + bool_to_yes_no(news.get('Priority', False)))
+    return "\n".join(lines)
+
+
+def get_news_section(news: dict) -> str:
+    if ('Date' not in news):
+        return 'Permanent'
+    if (news.get('MobileOnly')):
+        return 'Mobile'
+    if (news.get('Community')):
+        return 'Community'
+    return 'News'
 
 
 class NewsWidgetTab():
     def __init__(self) -> None:
         self.NewsWidgetTab = QtWidgets.QWidget()
-        self.alerts = {'Events': {}, 'GlobalUpgrades': []}
-        self.alerts['Events']['News'] = []
-        self.alerts['Events']['Contest'] = []
+        sections = (('News', "newsLabel"), ('Community', "communityLabel"),
+                    ('Mobile', "mobileLabel"), ('Permanent', "permanentLabel"))
+        self.alerts = {'Events': {key: [] for key, _ in sections}, 'GlobalUpgrades': []}
+        self.discarded_news = []
         self.DEFAULT_IMAGE_PATH = "assets" + get_separator() + "image" + get_separator() + "default_news_image.jpg"
 
-        self.NewsWidget = QtWidgets.QWidget()
-        self.ContestWidget = QtWidgets.QWidget()
-
         self.NewsTabber = QtWidgets.QTabWidget()
+        self.grids = {}
+        self.empty_labels = {}
 
-        self.grid = QtWidgets.QGridLayout(self.NewsWidget)
-        self.gridC = QtWidgets.QGridLayout(self.ContestWidget)
+        for key, label in sections:
+            widget = QtWidgets.QWidget()
+            grid = QtWidgets.QGridLayout(widget)
+            empty_label = QtWidgets.QLabel(translate("newsWidgetTab", "noNews"))
+            empty_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+            grid.addWidget(empty_label, 0, 0)
 
-        self.NewsScrollBar = QtWidgets.QScrollArea()
-        self.NewsScrollBarC = QtWidgets.QScrollArea()
+            scroll_bar = QtWidgets.QScrollArea()
+            scroll_bar.setWidgetResizable(True)
+            scroll_bar.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            scroll_bar.setBackgroundRole(QtGui.QPalette.ColorRole.NoRole)
+            scroll_bar.setWidget(widget)
 
-        self.NewsScrollBar.setWidgetResizable(True)
-        self.NewsScrollBarC.setWidgetResizable(True)
-
-        self.NewsScrollBar.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.NewsScrollBarC.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-
-        self.NewsScrollBar.setBackgroundRole(QtGui.QPalette.ColorRole.NoRole)
-        self.NewsScrollBarC.setBackgroundRole(QtGui.QPalette.ColorRole.NoRole)
-
-        self.NewsWidget.setLayout(self.grid)
-        self.ContestWidget.setLayout(self.gridC)
-
-        self.NewsScrollBar.setWidget(self.NewsWidget)
-        self.NewsScrollBarC.setWidget(self.ContestWidget)
-
-        self.NewsTabber.insertTab(0, self.NewsScrollBar, translate("newsWidgetTab", "newsLabel"))
-        self.NewsTabber.insertTab(1, self.NewsScrollBarC, translate("newsWidgetTab", "communityLabel"))
+            self.NewsTabber.addTab(scroll_bar, translate("newsWidgetTab", label))
+            self.grids[key] = grid
+            self.empty_labels[key] = empty_label
 
         self.NewsLabel = QtWidgets.QLabel("")
-
-        self.NoNewsLabel = QtWidgets.QLabel(translate("newsWidgetTab", "noNews"))
-        self.NoNewsOtherLabel = QtWidgets.QLabel(translate("newsWidgetTab", "noContest"))
-
-        self.NoNewsLabel.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-        self.NoNewsOtherLabel.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-
-        self.grid.addWidget(self.NoNewsLabel, 0, 0)
-        self.gridC.addWidget(self.NoNewsOtherLabel, 0, 0)
 
         self.upgradeGrid = QtWidgets.QGridLayout()
 
@@ -137,32 +130,43 @@ class NewsWidgetTab():
             self.reset_news()
 
     def parse_news(self, data: Events) -> None:
-        current_ids = {news['_id']['$oid'] for news in data if '_id' in news}
-        self.remove_old_news(current_ids)
-
-        n_news = len(self.alerts['Events']['News'])
-        n_contest = len(self.alerts['Events']['Contest'])
+        old_news = {news.get_news_id(): news for section in self.alerts['Events'].values() for news in section}
+        language = OptionsHandler.get_option("Language", str)
+        parsed = {key: [] for key in self.alerts['Events']}
         for news in data:
+            news_id = None
             try:
-                self.parse_single_news(news)
+                news_id = news['_id']['$oid']
+                signature = json.dumps(news, sort_keys=True) + language
+                widget = old_news.get(news_id)
+                if (widget is not None and widget.signature == signature):
+                    widget.update_image_news_button()
+                else:
+                    widget = self.create_news(news, language)
+                    if (widget is None):
+                        continue
+                    widget.signature = signature
             except Exception as er:
                 LogHandler.err(translate("newsWidgetTab", "newsError") + ": " + str(er))
                 commonUtils.print_traceback(translate("newsWidgetTab", "newsError") + ": " + str(er))
+                widget = old_news.get(news_id)
+                if (widget is None):
+                    continue
+            parsed[widget.section].append(widget)
 
-        self.add_news(n_news, n_contest)
+        for key in parsed:
+            parsed[key].sort(key=lambda item: (item.priority, item.timestamp), reverse=True)
+
+        if (parsed != self.alerts['Events']):
+            self.show_news(parsed)
+        self.notify_news([news for section in parsed.values() for news in section
+                          if news.get_news_id() not in old_news])
         self.reset_news()
 
-    def parse_single_news(self, news: dict) -> None:
-        news_id = news['_id']['$oid']
-        for old_news in self.alerts['Events']['News'] + self.alerts['Events']['Contest']:
-            if (old_news.get_news_id() == news_id):
-                old_news.update_image_news_button()
-                return
-
-        language = OptionsHandler.get_option("Language", str)
+    def create_news(self, news: dict, language: str) -> CommonImageButton | None:
         message = get_localized_text(news['Messages'], 'Message', language)
         if (not message):
-            return
+            return None
         if (message.startswith("/Lotus/")):
             message = get_item_name_en(message)
 
@@ -170,9 +174,7 @@ class NewsWidgetTab():
         if (forum_url == "" and 'Links' in news):
             forum_url = get_localized_text(news['Links'], 'Link', language)
             if (not forum_url):
-                return
-
-        news_type = 2 if news.get('Community') else get_news_type(message, forum_url)
+                return None
 
         if ('ImageUrl' in news):
             url = clean_image_url(news['ImageUrl'])
@@ -181,28 +183,34 @@ class NewsWidgetTab():
         else:
             url = get_cur_dir() + get_separator() + self.DEFAULT_IMAGE_PATH
 
-        temp = CommonImageButton(news_id)
+        temp = CommonImageButton(news['_id']['$oid'])
+        temp.section = get_news_section(news)
+        temp.timestamp = get_news_timestamp(news)
+        temp.priority = bool(news.get('Priority'))
+        if (temp.priority):
+            temp.highlight()
         temp.set_text_news_button(divide_message(message))
         temp.set_news_url(forum_url)
         temp.set_tooltip(get_news_tooltip(news))
+        temp.set_info_news(get_news_info(news))
+        if ('EventLiveUrl' in news):
+            temp.set_live_url(translate("newsWidgetTab", "newsSite"), news['EventLiveUrl'])
         temp.set_image_news(get_last_item_with_backslash(url), url)
+        return temp
 
-        self.alerts['Events']['News' if news_type == 1 else 'Contest'].append(temp)
-
-    def remove_old_news(self, current_ids: set) -> None:
-        for key, grid in (('News', self.grid), ('Contest', self.gridC)):
-            old_news = self.alerts['Events'][key]
-            removed = [news for news in old_news if news.get_news_id() not in current_ids]
-            if (not removed):
-                continue
-            for news in old_news:
+    def show_news(self, parsed: dict) -> None:
+        for key, grid in self.grids.items():
+            for news in self.alerts['Events'][key]:
                 grid.removeItem(news.NewsBox)
                 news.NewsBox.setParent(None)
-            for news in removed:
-                remove_widget(news.NewsBox)
-                old_news.remove(news)
-            for i in range(0, len(old_news)):
-                grid.addLayout(old_news[i].NewsBox, 1 + int(i / 2), i % 2)
+                if (news not in parsed[key]):
+                    remove_widget(news.NewsBox)
+                    if (news.is_downloading()):
+                        self.discarded_news.append(news)
+            for i in range(0, len(parsed[key])):
+                grid.addLayout(parsed[key][i].NewsBox, 1 + int(i / 2), i % 2)
+                parsed[key][i].show()
+            self.alerts['Events'][key] = parsed[key]
 
     def update_news_info(self, build_label: str, game_time: int) -> None:
         translated_time = timeUtils.get_time(str(game_time * 1000))
@@ -213,23 +221,12 @@ class NewsWidgetTab():
         news_text += translate("newsWidgetTab", "time") + ": " + translated_time
         self.NewsLabel.setText(news_text)
 
-    def add_news(self, n_news: int, n_contest: int) -> None:
-        for i in range(n_news, len(self.alerts['Events']['News'])):
-            self.grid.addLayout(self.alerts['Events']['News'][i].NewsBox, 1 + int(n_news / 2), n_news % 2)
-            self.alerts['Events']['News'][i].show()
+    def notify_news(self, new_news: list) -> None:
+        for news in new_news:
             NotificationService.send_notification(
                 translate("newsWidgetTab", "newNews!"),
-                self.alerts['Events']['News'][i].get_title(),
+                news.get_title(),
                 None)
-            n_news += 1
-        for i in range(n_contest, len(self.alerts['Events']['Contest'])):
-            self.gridC.addLayout(self.alerts['Events']['Contest'][i].NewsBox, 1 + int(n_contest / 2), n_contest % 2)
-            self.alerts['Events']['Contest'][i].show()
-            NotificationService.send_notification(
-                translate("newsWidgetTab", "newNews!"),
-                self.alerts['Events']['Contest'][i].get_title(),
-                None)
-            n_contest += 1
 
     def update_global_upgrades(self, data: GlobalUpgrades) -> None:
         try:
@@ -297,14 +294,8 @@ class NewsWidgetTab():
                 upgrade.get_image())
 
     def reset_news(self) -> None:
-        self.NoNewsLabel.hide()
-        self.NoNewsOtherLabel.hide()
-        len_n = len(self.alerts['Events']['News'])
-        len_no = len(self.alerts['Events']['Contest'])
-        if (len_n == 0):
-            self.NoNewsLabel.show()
-        if (len_no == 0):
-            self.NoNewsOtherLabel.show()
+        for key, label in self.empty_labels.items():
+            label.setHidden(len(self.alerts['Events'][key]) > 0)
 
     def reset_global_upgrades(self) -> None:
         upgrades = self.alerts['GlobalUpgrades']
