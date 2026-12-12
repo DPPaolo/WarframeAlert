@@ -110,7 +110,10 @@ class EventVaultTrader():
 
     def set_schedule_data(self, schedule: List[PrimeVaultScheduleInfo]) -> None:
         for elem in schedule:
-            item = get_last_item_with_backslash(elem['FeaturedItem']) if ('PreviewHiddenUntil' not in elem) else "????"
+            # PreviewHiddenUntil is in milliseconds and stays in the data after the item is revealed
+            hidden_until = int(elem.get('PreviewHiddenUntil', {}).get('$date', {}).get('$numberLong', 0))
+            is_hidden = hidden_until // 1000 > int(timeUtils.get_local_time())
+            item = "????" if is_hidden else get_last_item_with_backslash(elem['FeaturedItem'])
             end = elem['Expiry']['$date']['$numberLong']
 
             vault_schedule = VaultScheduleBox(item, end)

@@ -1,6 +1,5 @@
 # coding=utf-8
 import json
-import sys
 
 from PyQt6 import QtCore, QtWidgets
 from jsonschema import ValidationError
@@ -126,11 +125,11 @@ class TabService(QtCore.QObject):
         if (OptionsHandler.get_option("Debug") == 1):
             try:
                 check_json_data(json_data)
-            except ValidationError as validation_error:
-                LogHandler.debug(translate("tabService", "validationError"))
-                LogHandler.debug(str(validation_error.message))
-                print(validation_error)
-                sys.exit()
+            except Exception as error:
+                detail = (error.json_path + ": " + error.message) if isinstance(error, ValidationError) else repr(error)
+                message = translate("tabService", "validationError") + " (" + path + ") " + detail
+                LogHandler.err(message)
+                print(message)
 
         build_label: str = json_data['BuildLabel']
         game_time: int = json_data['Time']
@@ -160,8 +159,7 @@ class TabService(QtCore.QObject):
         self.pvp_tab.update_pvp_alternative_mission(json_data['PVPAlternativeModes'])
         self.pvp_tab.update_pvp_mission(json_data['PVPChallengeInstances'])
         self.acolyte_tab.update_acolyte(json_data['PersistentEnemies'])
-        if 'PrimeTokenAvailability' in json_data and json_data['PrimeTokenAvailability']:
-            self.event_tab.parse_prime_vault_traders(json_data['PrimeVaultTraders'])
+        self.event_tab.parse_prime_vault_traders(json_data.get('PrimeVaultTraders', []))
 
         self.other_tab.update_prime_access(json_data['PrimeAccessAvailability'], json_data['PrimeVaultAvailabilities'] if 'PrimeVaultAvailabilities' in json_data else [])
         self.invasion_tab.update_invasion_project(json_data['ProjectPct'])

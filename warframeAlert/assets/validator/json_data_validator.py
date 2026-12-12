@@ -51,13 +51,14 @@ all_json_schema = {
                 "Version": {"type": "integer"},
                 "VoidTraders": {"type": "array"},
                 "VoidStorms": {"type": "array"},
+                "WeeklyVaultBonusRewards": {"type": "array"},
                 "WorldSeed": {"type": "string"},
             },
             "required": ["ActiveMissions", "Alerts", "BuildLabel", "ConstructionProjects", "DailyDeals",
                          "Events", "FeaturedGuilds", "FlashSales", "ForceLogoutVersion", "GlobalUpgrades",
                          "Goals", "HubEvents", "Invasions", "LibraryInfo", "LiteSorties", "MobileVersion",
                          "NodeOverrides", "PVPActiveTournaments", "PVPAlternativeModes", "PVPChallengeInstances",
-                         "PersistentEnemies", "PrimeAccessAvailability", "PrimeVaultAvailabilities", "ProjectPct",
+                         "PersistentEnemies", "PrimeAccessAvailability", "ProjectPct",
                          "Sorties", "SyndicateMissions", "Time", "Tmp", "TwitchPromos", "Version", "VoidTraders",
                          "WorldSeed", "EndlessXpSchedule"]
         },
@@ -144,10 +145,22 @@ endless_xp_item = {
             "type": "object",
             "additionalProperties": False,
             "properties": {
+                "Activation": {"type": "object"},
+                "Expiry": {"type": "object"},
+                "CategoryChoices": {"type": "array",
+                                    "items": {"$ref": "#/definitions/categoryChoice"}}
+            },
+            "required": ["Activation", "Expiry", "CategoryChoices"]
+        },
+        "categoryChoice": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
                 "Category": {"type": "string"},
                 "Choices": {"type": "array",
                             "items": {"type": "string"}}
-            }
+            },
+            "required": ["Category", "Choices"]
         }
     }
 }
@@ -350,6 +363,16 @@ prime_vault_traders = {
                                      }
                                  }
                              }},
+                "PrimeLegendsManifest": {"type": "array",
+                                         "items": {
+                                             "type": "object",
+                                             "additionalProperties": False,
+                                             "properties": {
+                                                 "ItemType": {"type": "string"},
+                                                 "RegularPrice": {"type": "integer"},
+                                                 "PrimePrice": {"type": "integer"}
+                                             }
+                                         }},
                 "EvergreenManifest": {"type": "array",
                                       "items": {
                                           "type": "object",
@@ -933,7 +956,8 @@ syndicate_schema = {
                              "RadioLegionIntermission11Syndicate", "RadioLegionIntermission12Syndicate", "HexSyndicate",
                              "RadioLegionIntermission13Syndicate", "EntratiLabSyndicate",
                              "RadioLegionIntermission14Syndicate", "NightcapJournalSyndicate",
-                             "RadioLegionIntermission15Syndicate", "RadioLegionIntermission16Syndicate"]
+                             "RadioLegionIntermission15Syndicate", "RadioLegionIntermission16Syndicate",
+                             "HighMoonSyndicate", "TauFornaxSyndicate"]
                 },
                 "Activation": {
                     "type": "object",
@@ -1065,6 +1089,7 @@ season_info_schema = {
                                              "Challenge": {"type": "string"},
                                              "Daily": {"type": "boolean"},
                                              "Permanent": {"type": "boolean"},
+                                             "HasPrerequisites": {"type": "boolean"},
                                          },
                                          "required": ["_id", "Activation", "Expiry", "Challenge"],
                                      }
@@ -1826,7 +1851,7 @@ events_schema = {
                     }
                 }
             },
-            "required": ["_id", "Prop", "Priority", "MobileOnly", "Messages"],
+            "required": ["_id", "Messages"],
         }
     }
 }
@@ -2524,4 +2549,38 @@ world_seed_schema = {
         }
     },
     "required": ["WorldSeed"]
+}
+
+weekly_vault_bonus_rewards_schema = {
+    "type": "object",
+    "properties": {
+        "WeeklyVaultBonusRewards": {
+            "type": "array",
+            "items": {"$ref": "#/definitions/weeklyVaultBonusReward"},
+        }
+    },
+    "definitions": {
+        "weeklyVaultBonusReward": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "WeekCount": {"type": "integer"},
+                "BonusRegion": {"type": "string"},
+                "Rewards": {"type": "array",
+                            "items": {"$ref": "#/definitions/vaultBonusReward"}}
+            },
+            "required": ["WeekCount", "BonusRegion", "Rewards"]
+        },
+        "vaultBonusReward": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "RewardClaimed": {"type": "boolean"},
+                "PointThreshold": {"type": "integer"},
+                "ItemCount": {"type": "integer"},
+                "Reward": {"type": "string"}
+            },
+            "required": ["PointThreshold", "ItemCount", "Reward"]
+        }
+    }
 }

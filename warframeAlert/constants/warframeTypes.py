@@ -1,6 +1,6 @@
 # coding=utf-8
 
-from typing import TypedDict, List
+from typing import TypedDict, List, NotRequired
 
 IdType = TypedDict('IdType', {'$oid': str})
 DateUnixType = TypedDict('DateUnixType', {'$numberLong': int})
@@ -35,6 +35,9 @@ class SyndicateJobs(TypedDict):
     xpAmounts: List[int]
     requiredItems: List[str]
     useRequiredItemsAsMiscItemFee: bool
+    endless: NotRequired[bool]
+    isVault: NotRequired[bool]
+    locationTag: NotRequired[str]
 
 
 class ActiveMission(TypedDict, total=False):
@@ -422,6 +425,7 @@ class NodeOverride(TypedDict, total=False):
     LevelOverride: str
     ExtraEnemySpec: str
     EnemySpec: str
+    CustomNpcEncounters: List[str]
     Faction: str
     Activation: DateType
     Expiry: DateType
@@ -547,6 +551,7 @@ class PrimeVaultTradersData(TypedDict, total=False):
     Node: str
     Manifest: List[PrimeVaultManifestInfo]
     EvergreenManifest: List[PrimeVaultManifestInfo]
+    PrimeLegendsManifest: List[PrimeVaultManifestInfo]
     ScheduleInfo: List[PrimeVaultScheduleInfo]
     Params: str
     Phase: int
@@ -562,6 +567,7 @@ class NightwaweChallenge(TypedDict):
     Challenge: str
     Daily: bool
     Permanent: bool
+    HasPrerequisites: NotRequired[bool]
 
 
 class SeasonInfo(TypedDict, total=False):
@@ -681,11 +687,75 @@ class VoidTrader(TypedDict, total=False):
 VoidTraders = List[VoidTrader]
 
 
+class ConquestDifficulty(TypedDict):
+    type: str
+    deviation: str
+    risks: List[str]
+
+
+class ConquestMission(TypedDict):
+    faction: str
+    missionType: str
+    difficulties: List[ConquestDifficulty]
+
+
+class Conquest(TypedDict, total=False):
+    Activation: DateType
+    Expiry: DateType
+    Type: str
+    Missions: List[ConquestMission]
+    Variables: List[str]
+    RandomSeed: int
+
+
+Conquests = List[Conquest]
+
+
+class DescentChallenge(TypedDict):
+    Index: int
+    Type: str
+    Challenge: str
+    Level: str
+    Specs: List[str]
+    Auras: List[str]
+
+
+class Descent(TypedDict, total=False):
+    Activation: DateType
+    Expiry: DateType
+    RandSeed: int
+    Challenges: List[DescentChallenge]
+
+
+Descents = List[Descent]
+
+
+class VaultBonusReward(TypedDict):
+    RewardClaimed: bool
+    PointThreshold: int
+    ItemCount: int
+    Reward: str
+
+
+class WeeklyVaultBonusReward(TypedDict):
+    WeekCount: int
+    BonusRegion: str
+    Rewards: List[VaultBonusReward]
+
+
+WeeklyVaultBonusRewards = List[WeeklyVaultBonusReward]
+
+# Always empty in the data seen so far, structure unknown
+SkuSales = List[dict]
+
+
 class JsonData(TypedDict, total=False):
     ActiveMissions: ActiveMissions
     Alerts: Alerts
     BuildLabel: str
     ConstructionProjects: ConstructionProjects
+    Conquests: Conquests
+    Descents: Descents
     DTLS: int
     DailyDeals: DailyDealsData
     EndlessXpSchedule: List[EndlessXpScheduleData]
@@ -714,6 +784,7 @@ class JsonData(TypedDict, total=False):
     PrimeVaultTraders: PrimeVaultTraders
     ProjectPct: ProjectPoints
     SeasonInfo: SeasonInfo
+    SkuSales: SkuSales
     Sorties: Sorties
     SyndicateMissions: SyndicateMissions
     Time: int
@@ -722,4 +793,5 @@ class JsonData(TypedDict, total=False):
     Version: int
     VoidStorms: VoidStorms
     VoidTraders: VoidTraders
+    WeeklyVaultBonusRewards: WeeklyVaultBonusRewards
     WorldSeed: str

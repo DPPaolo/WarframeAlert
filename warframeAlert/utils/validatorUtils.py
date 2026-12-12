@@ -30,7 +30,8 @@ def check_json_data(json_data: JsonData) -> None:
     validate_pvp_mission(json_data['PVPChallengeInstances'])
     validate_persistent_enemies(json_data['PersistentEnemies'])
     validate_prime_access_availabilities(json_data['PrimeAccessAvailability'])
-    validate_prime_vault_availabilities(json_data['PrimeVaultAvailabilities'])
+    if ('PrimeVaultAvailabilities' in json_data):
+        validate_prime_vault_availabilities(json_data['PrimeVaultAvailabilities'])
     validate_prime_vault_traders(json_data['PrimeVaultTraders'])
     validate_invasion_project(json_data['ProjectPct'])
     if ('SeasonInfo' in json_data):
@@ -40,6 +41,8 @@ def check_json_data(json_data: JsonData) -> None:
     validate_twitch_promos(json_data['TwitchPromos'])
     validate_void_traders(json_data['VoidTraders'])
     validate_void_storm(json_data['VoidStorms'])
+    if ('WeeklyVaultBonusRewards' in json_data):
+        validate_weekly_vault_bonus_rewards(json_data['WeeklyVaultBonusRewards'])
     validate_version(json_data['Version'])
     validate_mobile_version(json_data['MobileVersion'])
     validate_world_seed(json_data['WorldSeed'])
@@ -175,6 +178,10 @@ def validate_void_traders(json_data: VoidTraders) -> None:
 
 def validate_void_storm(json_data: VoidStorms) -> None:
     validate(instance={'VoidStorms': json_data}, schema=void_storm_schema)
+
+
+def validate_weekly_vault_bonus_rewards(json_data: WeeklyVaultBonusRewards) -> None:
+    validate(instance={'WeeklyVaultBonusRewards': json_data}, schema=weekly_vault_bonus_rewards_schema)
 
 
 def validate_version(json_data: int) -> None:

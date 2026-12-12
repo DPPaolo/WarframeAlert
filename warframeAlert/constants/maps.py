@@ -35,11 +35,14 @@ REGION_MAP = {
     17: {"it": "Deimos", "en": "Deimos"},
     18: {"it": "Lua", "en": "Lua"},
     19: {"it": "Fortezza Kuva", "en": "Kuva Fortress"},
-    20: {"it": "Cetus", "en": "Cetus"},
-    21: {"it": "Fortuna", "en": "Fortuna"},
-    22: {"it": "Santuario", "en": "Sanctuary"},
-    23: {"it": "Veil", "en": "Veil"},
-    24: {"it": "Zariman", "en": "Zariman"}
+    20: {"it": "Santuario", "en": "Sanctuary"},
+    21: {"it": "Veil", "en": "Veil"},
+    22: {"it": "Zariman", "en": "Zariman"},
+    23: {"it": "Duviri", "en": "Duviri"},
+    24: {"it": "Höllvania", "en": "Höllvania"},
+    27: {"it": "Fornax", "en": "Fornax"},
+    28: {"it": "Perita", "en": "Perita"}
+
 }
 
 MISSION_TYPE = {"MT_SURVIVAL": {"it": "Sopravvivenza", "en": "Survival"},
@@ -72,6 +75,7 @@ MISSION_TYPE = {"MT_SURVIVAL": {"it": "Sopravvivenza", "en": "Survival"},
                 "MT_PVP": {"it": "Conclave", "en": "Conclave"},
                 "MT_GENERIC": {"it": "Quest", "en": "Quest"},
                 "MT_ANY": {"it": "Quest", "en": "Quest"},
+                "MT_MASTERY": {"it": "Test Maestria", "en": "Mastery Test"},
                 "MT_LANDSCAPE": {"it": "Esplorazione", "en": "Free Roam"},
                 "MT_ENDLESS_EXTERMINATION": {"it": "Carneficina al Santuario", "en": "Sanctuary Onslaught"},
                 "MT_RAILJACK": {"it": "Schermaglia (Railjack)", "en": "Skirmish  (Railjack)"},
