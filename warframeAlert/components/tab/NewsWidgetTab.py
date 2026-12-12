@@ -94,7 +94,10 @@ class NewsWidgetTab():
             grid = QtWidgets.QGridLayout(widget)
             empty_label = QtWidgets.QLabel(translate("newsWidgetTab", "noNews"))
             empty_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-            grid.addWidget(empty_label, 0, 0)
+            grid.addWidget(empty_label, 0, 0, 1, 2)
+            grid.setColumnStretch(0, 1)
+            grid.setColumnStretch(1, 1)
+            grid.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
 
             scroll_bar = QtWidgets.QScrollArea()
             scroll_bar.setWidgetResizable(True)
@@ -208,7 +211,7 @@ class NewsWidgetTab():
                     if (news.is_downloading()):
                         self.discarded_news.append(news)
             for i in range(0, len(parsed[key])):
-                grid.addLayout(parsed[key][i].NewsBox, 1 + int(i / 2), i % 2)
+                grid.addLayout(parsed[key][i].NewsBox, 1 + int(i / 2), i % 2, QtCore.Qt.AlignmentFlag.AlignTop)
                 parsed[key][i].show()
             self.alerts['Events'][key] = parsed[key]
 

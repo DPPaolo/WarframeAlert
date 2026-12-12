@@ -76,6 +76,24 @@ class TestNewsWidgetTab():
         hidden = get_news_info(create_news("1", EventEndDate=end, HideEndDateModifier=True))
         assert hidden == get_news_info(create_news("1", EventEndDate=end)) + " (endHidden)"
 
+    def test_cards_stay_at_the_same_distance(self, _) -> None:
+        def get_positions(count: int) -> list:
+            tab = NewsWidgetTab()
+            tab.parse_news([create_news(str(i)) for i in range(count)])
+            widget = tab.get_widget()
+            widget.resize(700, 900)
+            widget.show()
+            app.processEvents()
+            positions = [card.news_button.pos() for card in tab.alerts['Events']['News']]
+            widget.close()
+            return [(position.x(), position.y()) for position in positions]
+
+        many = get_positions(12)
+        for count in (1, 3):
+            for position, expected in zip(get_positions(count), many):
+                assert position[1] == expected[1]
+                assert abs(position[0] - expected[0]) <= 15
+
     def test_dates_and_live_link_on_card(self, _) -> None:
         tab = NewsWidgetTab()
         tab.parse_news([create_news("1", EventEndDate=create_date("2000000000000"), EventLiveUrl="https://live?a&b")])
