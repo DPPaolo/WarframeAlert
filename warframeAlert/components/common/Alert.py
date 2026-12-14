@@ -32,6 +32,7 @@ class Alert():
         self.AlertSpace = QtWidgets.QLabel("")
         self.AlertLoc = QtWidgets.QLabel("N/D")
         self.AlertTime = Countdown()
+        self.AlertSeed = QtWidgets.QLabel("")
         self.AlertHide = QtWidgets.QCheckBox(translate("alert", "hide"))
 
         self.AlertNode.setFont(self.Font)
@@ -48,6 +49,9 @@ class Alert():
 
         self.AlertFrame = None
         self.AlertBox = QtWidgets.QHBoxLayout()
+
+        self.AlertHBox0.addStretch(1)
+        self.AlertHBox0.addWidget(self.AlertSeed, 0, QtCore.Qt.AlignmentFlag.AlignTop)
 
         self.AlertHBox2.addWidget(self.AlertNode)
         self.AlertHBox2.addWidget(self.AlertPlanet)
@@ -97,6 +101,12 @@ class Alert():
             self.AlertLoc.setToolTip(self.AlertLoc.toolTip() + "\n" +
                                      translate("alert", "extra_enemy_type") + ": " +
                                      get_last_item_with_backslash(extra_enemy_spec))
+
+    def set_alert_seed(self, seed: int) -> None:
+        self.AlertSeed.setText(translate("alert", "seed") + ": " + str(seed))
+
+    def add_alert_ally(self, label: str, ally: str) -> None:
+        self.AlertLoc.setToolTip(self.AlertLoc.toolTip() + "\n" + translate("alert", label) + ": " + ally)
 
     def get_title(self) -> str:
         return self.AlertNode.text() + " " + self.AlertPlanet.text()
@@ -165,6 +175,7 @@ class Alert():
         self.AlertLoc.hide()
         self.AlertSpace.hide()
         self.AlertHide.hide()
+        self.AlertSeed.hide()
 
     def create_frame(self) -> None:
         self.AlertFrame = QtWidgets.QFrame()

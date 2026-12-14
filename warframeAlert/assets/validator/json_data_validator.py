@@ -1633,6 +1633,8 @@ alerts_schema = {
                         "seed": {"type": "integer"},
                         "forceAllyFaction": {"type": "boolean"},
                         "invasionAllyFactio": {"type": "string"},
+                        "invasionAllyFaction": {"type": "string"},
+                        "questReq": {"type": "string"},
                         "missionReward": {
                             "type": "object",
                             "properties": {

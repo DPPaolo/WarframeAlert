@@ -87,6 +87,7 @@ class AlertMissionInfo(TypedDict):
     seed: int
     forceAllyFaction: bool
     invasionAllyFactio: str
+    invasionAllyFaction: str
 
 
 class AlertData(TypedDict, total=False):

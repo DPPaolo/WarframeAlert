@@ -7,7 +7,8 @@ from warframeAlert.constants.warframeTypes import Alerts, AlertData
 from warframeAlert.services.notificationService import NotificationService
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
-from warframeAlert.utils.commonUtils import bool_to_yes_no, print_traceback
+from warframeAlert.utils.commonUtils import bool_to_yes_no, print_traceback, get_last_item_with_backslash
+from warframeAlert.utils.fileUtils import check_assets_file
 from warframeAlert.utils.gameTranslationUtils import get_item_name
 from warframeAlert.utils.logUtils import LogHandler
 
@@ -64,7 +65,7 @@ class AlertWidget():
         self.notify_alerts(new_alerts)
 
     def create_alert_box(self, alert: AlertData, alert_id: str, init: str, end: str) -> Alert | None:
-        temp = create_alert(alert['MissionInfo'], alert_id)
+        temp = create_alert(alert['MissionInfo'], alert_id, alert.get('Tag', ""))
         if (temp is None):
             return None
         temp.set_alert_time_name(translate("alertWidget", "end") + ": ")
@@ -74,7 +75,10 @@ class AlertWidget():
             temp.set_alert_unlock(bool_to_yes_no(alert['ForceUnlock']))
 
         reward = alert['MissionInfo']['missionReward']
-        if (reward and reward.get('items')):
+        icon = alert.get('Icon') or alert['MissionInfo'].get('icon')
+        if (icon and check_assets_file(get_last_item_with_backslash(icon))):
+            temp.set_alert_image("", icon)
+        elif (reward and reward.get('items')):
             url_item = str(reward['items'][0])
             temp.set_alert_image(url_item, get_item_name(url_item))
         elif (reward and reward.get('countedItems')):

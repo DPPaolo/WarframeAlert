@@ -41,7 +41,7 @@ class SpecialAlert(Alert):
         self.AlertHExtraBox0.addLayout(self.AlertVExtraBox0)
         self.AlertHExtraBox0.addStretch(1)
 
-        self.AlertHBox0.addLayout(self.AlertHExtraBox0)
+        self.AlertHBox0.insertLayout(0, self.AlertHExtraBox0, 100)
 
     def set_alert_title_info(self, desc: str) -> None:
         if (desc != ""):
@@ -79,6 +79,10 @@ class SpecialAlert(Alert):
         if (fx != ""):
             self.extra_text += "\t" + translate("specialAlert", "fx") + ": " + str(fx)
 
+    def set_alert_quest(self, quest: str) -> None:
+        if (quest != ""):
+            self.extra_text += "\t" + translate("specialAlert", "requiredQuest") + ": " + quest
+
     def set_extra_info(self) -> None:
         self.AlertExtraData.setText(self.extra_data_text)
         text = divide_message(self.extra_text, 80, "\t")
@@ -90,7 +94,13 @@ class SpecialAlert(Alert):
         self.AlertExtraInfo.hide()
 
 
-def create_alert(alert: AlertMissionInfo, alert_id: str) -> Alert | SpecialAlert | None:
+def get_ally_name(ally: bool | str) -> str:
+    if (isinstance(ally, bool)):
+        return bool_to_yes_no(ally)
+    return get_faction(ally)
+
+
+def create_alert(alert: AlertMissionInfo, alert_id: str, tag: str = "") -> Alert | SpecialAlert | None:
     wave = ""
     if (alert):
         # Base Data
@@ -133,7 +143,7 @@ def create_alert(alert: AlertMissionInfo, alert_id: str) -> Alert | SpecialAlert
         # Extra Data
         extra = 0
         desc = required_item = consume_item = weapon = extra_enemy_spec = ""
-        leader_allowed = advanced_spawners = vip = aura = fx = icon = ""
+        leader_allowed = advanced_spawners = vip = aura = fx = icon = quest = ""
 
         if ('descText' in alert):
             desc = get_alert_info(alert['descText'])
@@ -141,12 +151,17 @@ def create_alert(alert: AlertMissionInfo, alert_id: str) -> Alert | SpecialAlert
         if ('goalTag' in alert):
             desc = desc or alert['goalTag']
             extra = 1
+        if (not desc and tag):
+            desc = tag
+            extra = 1
         if ('extraEnemySpec' in alert):
             extra_enemy_spec = alert['extraEnemySpec']
-        if ('advancedSpawners' in alert):
-            advanced_spawners = ""
-            for spawn in alert['advancedSpawners']:
-                advanced_spawners += get_last_item_with_backslash(spawn) + " "
+        for spawn in alert.get('advancedSpawners', []) + alert.get('customAdvancedSpawners', []):
+            advanced_spawners += get_last_item_with_backslash(spawn) + " "
+            extra = 1
+        if ('questReq' in alert):
+            quest = get_last_item_with_backslash(alert['questReq'])
+            extra = 1
         if ('requiredItems' in alert):
             for req_i in alert['requiredItems']:
                 required_item += get_item_name(req_i) + " "
@@ -189,10 +204,18 @@ def create_alert(alert: AlertMissionInfo, alert_id: str) -> Alert | SpecialAlert
         temp.set_alert_title_info(desc)
         temp.set_alert_info(required_item, consume_item, weapon)
         temp.set_alert_other_info(leader_allowed, advanced_spawners, aura, vip, fx)
+        temp.set_alert_quest(quest)
         temp.set_extra_info()
 
     temp.set_alert_data(node, plan, level, mis_type, faction, item, wave, mis_level)
     temp.set_alert_extra_data(difficulty, enemy_spec, extra_enemy_spec)
+    for label, keys in (("forceAllyFaction", ('forceAllyFaction',)),
+                        ("invasionAllyFaction", ('invasionAllyFaction', 'invasionAllyFactio'))):
+        for key in keys:
+            if (key in alert):
+                temp.add_alert_ally(label, get_ally_name(alert[key]))
+    if ('seed' in alert):
+        temp.set_alert_seed(alert['seed'])
     if (icon != ""):
         temp.set_alert_image("", icon)
     return temp

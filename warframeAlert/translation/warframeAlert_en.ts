@@ -129,6 +129,21 @@
         <source>alertImgNotFound</source>
         <translation>Alert Image not Found</translation>
     </message>
+    <message>
+        <location filename="../components/common/Alert.py" line="1"/>
+        <source>seed</source>
+        <translation>Seed</translation>
+    </message>
+    <message>
+        <location filename="../components/common/Alert.py" line="1"/>
+        <source>forceAllyFaction</source>
+        <translation>Forced ally faction</translation>
+    </message>
+    <message>
+        <location filename="../components/common/Alert.py" line="1"/>
+        <source>invasionAllyFaction</source>
+        <translation>Invasion ally faction</translation>
+    </message>
 </context>
 <context>
     <name>alertWidget</name>
@@ -2559,6 +2574,11 @@
         <location filename="../components/common/SpecialAlert.py" line="112"/>
         <source>enemies</source>
         <translation>enemies</translation>
+    </message>
+    <message>
+        <location filename="../components/common/SpecialAlert.py" line="1"/>
+        <source>requiredQuest</source>
+        <translation>Required quest</translation>
     </message>
 </context>
 <context>

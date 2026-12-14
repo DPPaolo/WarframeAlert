@@ -91,6 +91,33 @@ class TestAlertWidget():
         mission = create_alert(info, "1").AlertMis.text()
         assert "Nightmare" not in mission and "Archwing" not in mission
 
+    def test_tag_is_the_fallback_title(self) -> None:
+        info = create_data("1")['MissionInfo']
+        assert create_alert(info, "1", "LotusGift").AlertExtraData.text() == "LOTUSGIFT"
+        info['descText'] = "/Lotus/Language/Alerts/LotusGiftDesc"
+        assert create_alert(info, "1", "OtherTag").AlertExtraData.text() == "DONO DI LOTUS"
+
+    def test_optional_fields(self) -> None:
+        info = create_data("1", seed=42, questReq="/Lotus/Quests/TheQuest", forceAllyFaction=True,
+                           invasionAllyFaction="FC_CORPUS", customAdvancedSpawners=["/a/Custom"])['MissionInfo']
+        alert = create_alert(info, "1")
+        assert alert.AlertSeed.text() == "seed: 42"
+        assert "TheQuest" in alert.AlertExtraInfo.text() and "Custom" in alert.AlertExtraInfo.text()
+        assert "forceAllyFaction: " in alert.AlertLoc.toolTip()
+        assert alert.AlertLoc.toolTip().endswith("invasionAllyFaction: Corpus")
+
+    def test_optional_fields_absent(self) -> None:
+        alert = create_alert(create_data("1")['MissionInfo'], "1")
+        assert alert.AlertSeed.text() == ""
+        assert "Ally" not in alert.AlertLoc.toolTip()
+
+    def test_icon_replaces_reward_image(self) -> None:
+        widget = AlertWidget()
+        data = create_data("1")
+        data['Icon'] = "/Lotus/Icons/OmegaMod.png"
+        widget.parse_alert_data([data])
+        assert widget.alerts['Alerts'][0].get_image().endswith("OmegaMod.png")
+
     def test_extra_enemy_tooltip(self) -> None:
         info = create_data("1", extraEnemySpec="/Lotus/EnemySpecs/Extra")['MissionInfo']
         tooltip = create_alert(info, "1").AlertLoc.toolTip()
