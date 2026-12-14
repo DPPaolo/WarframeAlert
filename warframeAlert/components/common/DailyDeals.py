@@ -15,6 +15,7 @@ class DailyDeals:
 
         self.DealsLab = QtWidgets.QLabel(translate("dailyDeals", "dailyDeals") + ": ")
         self.Deals = QtWidgets.QLabel("N/D")
+        self.Deals.setFont(font)
         self.DealsEnd = Countdown(translate("dailyDeals", "end"))
 
         self.DealsAmount = QtWidgets.QLabel("N/D")
@@ -28,7 +29,10 @@ class DailyDeals:
         font_barred.setStrikeOut(True)
         self.DealsOriginalPrice.setFont(font_barred)
 
-        self.DealsBox = QtWidgets.QVBoxLayout()
+        self.DealsFrame = QtWidgets.QFrame()
+        self.DealsFrame.setObjectName("dealCard")
+        self.DealsFrame.setStyleSheet("QFrame#dealCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
+        self.DealsBox = QtWidgets.QVBoxLayout(self.DealsFrame)
 
         self.DealsHBox1 = QtWidgets.QHBoxLayout()
         self.DealsHBox2 = QtWidgets.QHBoxLayout()
@@ -61,15 +65,25 @@ class DailyDeals:
         strike_out_font = QtGui.QFont()
         strike_out_font.setStrikeOut(True)
 
-        self.DealsLab.setToolTip(translate("dailyDeals", "start") + get_time(init))
+        self.DealsLab.setToolTip(translate("dailyDeals", "start") + ": " + get_time(init))
 
         self.Deals.setText(item)
 
         self.DealsSales.setText(translate("dailyDeals", "sale") + " " + str(sales) + "%")
 
-        self.DealsAmount.setText(translate("dailyDeals", "sold") + ": " + str(q_sold) + " / " + str(q_total))
+        remaining = q_total - q_sold
+        if (remaining > 0):
+            self.DealsAmount.setText(translate("dailyDeals", "remaining") + ": " + str(remaining) + " / " + str(q_total))
+        else:
+            self.DealsAmount.setText(translate("dailyDeals", "soldOut"))
+            self.DealsAmount.setFont(self.Deals.font())
 
         self.DealsOriginalPrice.setText(str(original_price))
         self.DealsOriginalPrice.setFont(strike_out_font)
 
         self.DealsPrice.set_before_text(str(price_sales) + " Platinum")
+
+    def remove(self) -> None:
+        self.DealsEnd.stop_timer()
+        self.DealsFrame.hide()
+        self.DealsFrame.setParent(None)

@@ -568,8 +568,8 @@
     </message>
     <message>
         <location filename="../components/common/DailyDeals.py" line="70"/>
-        <source>sold</source>
-        <translation>Venduti</translation>
+        <source>remaining</source>
+        <translation>Rimasti</translation>
     </message>
     <message>
         <location filename="../components/common/DailyDeals.py" line="21"/>
@@ -590,6 +590,16 @@
         <location filename="../components/common/DailyDeals.py" line="64"/>
         <source>start</source>
         <translation>Iniziato il</translation>
+    </message>
+    <message>
+        <location filename="../components/widget/RelayStationWidget.py" line="1"/>
+        <source>noDeals</source>
+        <translation>Nessuna offerta di Darvo</translation>
+    </message>
+    <message>
+        <location filename="../components/common/DailyDeals.py" line="1"/>
+        <source>soldOut</source>
+        <translation>Esaurito</translation>
     </message>
 </context>
 <context>
@@ -2182,7 +2192,7 @@
     <message>
         <location filename="../components/widget/RelayStationWidget.py" line="27"/>
         <source>specialNode</source>
-        <translation>Atri Nodi Speciali</translation>
+        <translation>Altri Nodi Speciali</translation>
     </message>
     <message>
         <location filename="../components/widget/RelayStationWidget.py" line="29"/>

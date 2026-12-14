@@ -105,17 +105,21 @@ def get_item_name_it(name: str, warning: bool) -> str:
         return get_last_item_with_backslash(name)
 
 
+def get_deal_item_name(name: str) -> str:
+    if (OptionsHandler.get_option("Language", str) == "it" and name in warframeData.ITEM_NAME_IT):
+        return warframeData.ITEM_NAME_IT[name]
+    return get_item_name_en(name)
+
+
 def get_item_name_en(name: str) -> str:
     translation_path = "data" + get_separator() + "Language.json"
     try:
-        fp = open(translation_path)
-        data = fp.read()
-    except KeyError:
+        with open(translation_path, encoding="utf-8") as fp:
+            json_data = json.load(fp)
+    except (OSError, ValueError, KeyError):
         print(translate("gameTranslation", "errorFileLanguage"))
         LogHandler.err(translate("gameTranslation", "errorFileLanguage"))
         return get_last_item_with_backslash(name)
-    fp.close()
-    json_data = json.loads(data)
     name_lower = name.lower()
     found = 0
     if (name_lower in json_data):

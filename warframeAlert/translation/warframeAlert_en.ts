@@ -568,8 +568,8 @@
     </message>
     <message>
         <location filename="../components/common/DailyDeals.py" line="70"/>
-        <source>sold</source>
-        <translation>Sold</translation>
+        <source>remaining</source>
+        <translation>Remaining</translation>
     </message>
     <message>
         <location filename="../components/common/DailyDeals.py" line="21"/>
@@ -590,6 +590,16 @@
         <location filename="../components/common/DailyDeals.py" line="64"/>
         <source>start</source>
         <translation>Started at</translation>
+    </message>
+    <message>
+        <location filename="../components/widget/RelayStationWidget.py" line="1"/>
+        <source>noDeals</source>
+        <translation>No Darvo deals</translation>
+    </message>
+    <message>
+        <location filename="../components/common/DailyDeals.py" line="1"/>
+        <source>soldOut</source>
+        <translation>Sold out</translation>
     </message>
 </context>
 <context>

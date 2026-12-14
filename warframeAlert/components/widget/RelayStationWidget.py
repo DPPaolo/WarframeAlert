@@ -7,16 +7,16 @@ from warframeAlert.components.common.DailyDeals import DailyDeals
 from warframeAlert.constants.warframeTypes import DailyDealsData, LibraryInfo, NodeOverrides
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
-from warframeAlert.utils.gameTranslationUtils import get_item_name_en, get_node
+from warframeAlert.utils.commonUtils import print_traceback
+from warframeAlert.utils.gameTranslationUtils import get_deal_item_name, get_node
+from warframeAlert.utils.logUtils import LogHandler
 
 
 class RelayStationWidget:
     def __init__(self) -> None:
         self.data = {'DailyDeals': [], 'LibraryInfo': []}
 
-        self.dailyDeals = DailyDeals()
         self.simarisTarget = SimarisTarget()
-        self.data['DailyDeals'].append(self.dailyDeals)
         self.data['LibraryInfo'].append(self.simarisTarget)
 
         self.relayStationWidget = QtWidgets.QWidget()
@@ -28,7 +28,10 @@ class RelayStationWidget:
         self.RelayLabel = QtWidgets.QLabel("")
         self.RelayOtherLabel = QtWidgets.QLabel(translate("relayStationWidget", "None"))
 
-        self.gridRelay.addLayout(self.dailyDeals.DealsBox, 0, 0)
+        self.dealsBox = QtWidgets.QVBoxLayout()
+        self.gridRelay.addLayout(self.dealsBox, 0, 0)
+        self.NoDeals = QtWidgets.QLabel(translate("dailyDeals", "noDeals"))
+        self.dealsBox.addWidget(self.NoDeals)
         self.gridRelay.addLayout(EmptySpace().SpaceBox, 1, 0)
         self.gridRelay.addLayout(self.simarisTarget.SimarisBox, 2, 0)
         self.gridRelay.addLayout(EmptySpace().SpaceBox, 3, 0)
@@ -49,20 +52,38 @@ class RelayStationWidget:
         self.data['LibraryInfo'][0].set_simaris_target(simaris_data['LastCompletedTargetType'])
 
     def parse_daily_deals(self, daily_deals_data: DailyDealsData) -> None:
-        if (daily_deals_data):
-            for deal in daily_deals_data:
+        deals = []
+        for deal in daily_deals_data:
+            try:
                 init = deal['Activation']['$date']['$numberLong']
                 end = deal['Expiry']['$date']['$numberLong']
-                remaining_time = int(end[:10]) - int(timeUtils.get_local_time())
-                if (remaining_time >= 0 or remaining_time != translate("timeUtils", "Timed Out")):
-                    q_sold = deal['AmountSold']
-                    q_total = deal['AmountTotal']
-                    sale = deal['Discount']
-                    o_price = deal['OriginalPrice']
-                    s_price = deal['SalePrice']
-                    item = get_item_name_en(deal['StoreItem'])
+                if (int(end[:10]) - int(timeUtils.get_local_time()) < 0):
+                    continue
 
-                    self.data['DailyDeals'][0].set_deals_data(init, end, item, q_sold, q_total, o_price, sale, s_price)
+                box = DailyDeals()
+                box.set_deals_data(init, end, get_deal_item_name(deal['StoreItem']), deal['AmountSold'],
+                                   deal['AmountTotal'], deal['OriginalPrice'], deal['Discount'], deal['SalePrice'])
+                box.DealsEnd.TimeOut.connect(self.remove_expired_deals)
+                deals.append(box)
+            except Exception as er:
+                LogHandler.err(translate("otherWidgetTab", "dailyDealsUpdateError") + ": " + repr(er))
+                print_traceback(translate("otherWidgetTab", "dailyDealsUpdateError") + ": " + repr(er))
+
+        self.show_deals(deals)
+
+    def show_deals(self, deals: list) -> None:
+        for old_deal in self.data['DailyDeals']:
+            self.dealsBox.removeWidget(old_deal.DealsFrame)
+            if (old_deal not in deals):
+                old_deal.remove()
+        for box in deals:
+            self.dealsBox.addWidget(box.DealsFrame)
+        self.data['DailyDeals'] = deals
+        self.NoDeals.setHidden(len(deals) > 0)
+
+    def remove_expired_deals(self) -> None:
+        self.show_deals([d for d in self.data['DailyDeals']
+                         if int(d.DealsEnd.get_time()) >= int(timeUtils.get_local_time())])
 
     def parse_relay_station(self, data: NodeOverrides) -> None:
         self.reset_relay_node()
