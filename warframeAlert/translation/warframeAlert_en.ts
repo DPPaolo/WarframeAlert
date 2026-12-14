@@ -395,6 +395,16 @@
         <source>steelPathCircuitTitle</source>
         <translation>Incarnons offered on the Steel Path Circuit</translation>
     </message>
+    <message>
+        <location filename="../components/common/CircuitBox.py" line="1"/>
+        <source>changesIn</source>
+        <translation>Changes in</translation>
+    </message>
+    <message>
+        <location filename="../components/common/CircuitBox.py" line="1"/>
+        <source>start</source>
+        <translation>Started at</translation>
+    </message>
 </context>
 <context>
     <name>clanEvent</name>

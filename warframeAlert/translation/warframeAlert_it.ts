@@ -395,6 +395,16 @@
         <source>steelPathCircuitTitle</source>
         <translation>Incarnon offerti nel Circuito (Percorso d&apos;Acciaio)</translation>
     </message>
+    <message>
+        <location filename="../components/common/CircuitBox.py" line="1"/>
+        <source>changesIn</source>
+        <translation>Cambia tra</translation>
+    </message>
+    <message>
+        <location filename="../components/common/CircuitBox.py" line="1"/>
+        <source>start</source>
+        <translation>Iniziato il</translation>
+    </message>
 </context>
 <context>
     <name>clanEvent</name>

@@ -10,6 +10,7 @@ from warframeAlert.components.common.WeeklyMission import WeeklyMission, WeeklyM
 from warframeAlert.constants.warframeTypes import LiteSorties, EndlessXpScheduleData, CalendarSeasons
 from warframeAlert.services.optionHandlerService import OptionsHandler
 from warframeAlert.services.translationService import translate
+from warframeAlert.utils import timeUtils
 from warframeAlert.utils.commonUtils import print_traceback
 from warframeAlert.utils.gameTranslationUtils import get_mission_type, get_node
 from warframeAlert.utils.logUtils import LogHandler
@@ -24,6 +25,8 @@ class WeeklyWidgetTab():
 
         self.arcon_box = SortieBox(True)
         self.circuit_box = CircuitBox()
+        self.circuit_schedule = []
+        self.circuit_box.CircuitTime.TimeOut.connect(self.refresh_circuit)
         self.calendar_box = CalendarSeasonBox()
 
         self.ArchonWidget = QtWidgets.QWidget()
@@ -163,5 +166,15 @@ class WeeklyWidgetTab():
             self.circuit_box.circuit_not_available()
 
     def parse_endless_xp_choices(self, data: List[EndlessXpScheduleData]):
-        for element in data:
-            self.circuit_box.set_circuit_data(element)
+        self.circuit_schedule = data
+        self.refresh_circuit()
+
+    def refresh_circuit(self) -> None:
+        now = int(timeUtils.get_local_time())
+        for element in self.circuit_schedule:
+            init = int(element['Activation']['$date']['$numberLong'][:10])
+            end = int(element['Expiry']['$date']['$numberLong'][:10])
+            if (init <= now < end):
+                self.circuit_box.set_circuit_data(element)
+                return
+        self.circuit_box.circuit_not_available()

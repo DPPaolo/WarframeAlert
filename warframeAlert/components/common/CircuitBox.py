@@ -1,8 +1,10 @@
 # coding=utf-8
 from PyQt6 import QtGui, QtWidgets, QtCore
 
+from warframeAlert.components.common.Countdown import Countdown
 from warframeAlert.constants.warframeTypes import EndlessXpScheduleData
 from warframeAlert.services.translationService import translate
+from warframeAlert.utils import timeUtils
 
 
 class CircuitBox():
@@ -17,51 +19,60 @@ class CircuitBox():
         self.StandardCircuitTitle.setFont(self.Font)
         self.SteelPathCircuitTitle.setFont(self.Font)
 
-        self.WarframeChoice1 = QtWidgets.QLabel("N/D")
-        self.WarframeChoice2 = QtWidgets.QLabel("N/D")
-        self.WarframeChoice3 = QtWidgets.QLabel("N/D")
-        self.WeaponChoice1 = QtWidgets.QLabel("N/D")
-        self.WeaponChoice2 = QtWidgets.QLabel("N/D")
-        self.WeaponChoice3 = QtWidgets.QLabel("N/D")
-        self.WeaponChoice4 = QtWidgets.QLabel("N/D")
-        self.WeaponChoice5 = QtWidgets.QLabel("N/D")
+        self.warframe_labels = []
+        self.weapon_labels = []
+        self.CircuitTime = Countdown()
+        self.CircuitTime.set_alignment(QtCore.Qt.AlignmentFlag.AlignRight)
+
+        self.WarframeFrame, self.WarframeGrid = create_frame(self.StandardCircuitTitle)
+        self.WeaponFrame, self.WeaponGrid = create_frame(self.SteelPathCircuitTitle)
 
         self.CircuitGrid = QtWidgets.QGridLayout()
-
-        self.CircuitGrid.addWidget(self.StandardCircuitTitle, 0, 0)
-        self.CircuitGrid.addWidget(self.WarframeChoice1, 1, 0)
-        self.CircuitGrid.addWidget(self.WarframeChoice2, 1, 1)
-        self.CircuitGrid.addWidget(self.WarframeChoice3, 1, 2)
-        self.CircuitGrid.addWidget(self.SteelPathCircuitTitle, 2, 0)
-        self.CircuitGrid.addWidget(self.WeaponChoice1, 3, 0)
-        self.CircuitGrid.addWidget(self.WeaponChoice2, 3, 1)
-        self.CircuitGrid.addWidget(self.WeaponChoice3, 3, 2)
-        self.CircuitGrid.addWidget(self.WeaponChoice4, 4, 0)
-        self.CircuitGrid.addWidget(self.WeaponChoice5, 4, 1)
-
         self.CircuitGrid.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
+        self.CircuitGrid.addWidget(self.CircuitTime.TimeLab, 0, 0)
+        self.CircuitGrid.addWidget(self.WarframeFrame, 1, 0)
+        self.CircuitGrid.addWidget(self.WeaponFrame, 2, 0)
+
+        self.circuit_not_available()
 
     def set_circuit_data(self, data: EndlessXpScheduleData) -> None:
-        for elem in data['CategoryChoices']:
-            category = elem['Category']
-            choices = elem['Choices']
-            if (category == "EXC_NORMAL"):
-                self.WarframeChoice1.setText(choices[0])
-                self.WarframeChoice2.setText(choices[1])
-                self.WarframeChoice3.setText(choices[2])
-            elif (category == "EXC_HARD"):
-                self.WeaponChoice1.setText(choices[0])
-                self.WeaponChoice2.setText(choices[1])
-                self.WeaponChoice3.setText(choices[2])
-                self.WeaponChoice4.setText(choices[3])
-                self.WeaponChoice5.setText(choices[4])
+        choices = {elem['Category']: elem['Choices'] for elem in data['CategoryChoices']}
+        self.show_choices(choices.get("EXC_NORMAL") or ["N/D"], choices.get("EXC_HARD") or ["N/D"])
+
+        init = data['Activation']['$date']['$numberLong']
+        self.CircuitTime.set_name(translate("circuitBox", "changesIn"))
+        self.CircuitTime.set_countdown(data['Expiry']['$date']['$numberLong'][:10])
+        self.CircuitTime.set_tooltip(translate("circuitBox", "start") + ": " + timeUtils.get_time(init))
+        self.CircuitTime.TimeLab.setHidden(False)
+        self.CircuitTime.start()
 
     def circuit_not_available(self) -> None:
-        self.WarframeChoice1.setText("N/D")
-        self.WarframeChoice2.setText("N/D")
-        self.WarframeChoice3.setText("N/D")
-        self.WeaponChoice1.setText("N/D")
-        self.WeaponChoice2.setText("N/D")
-        self.WeaponChoice3.setText("N/D")
-        self.WeaponChoice4.setText("N/D")
-        self.WeaponChoice5.setText("N/D")
+        self.CircuitTime.stop_timer()
+        self.CircuitTime.hide()
+        self.show_choices(["N/D"], ["N/D"])
+
+    def show_choices(self, warframes: list, weapons: list) -> None:
+        self.warframe_labels = fill_grid(self.WarframeGrid, self.warframe_labels, warframes)
+        self.weapon_labels = fill_grid(self.WeaponGrid, self.weapon_labels, weapons)
+
+
+def create_frame(title: QtWidgets.QLabel) -> tuple[QtWidgets.QFrame, QtWidgets.QGridLayout]:
+    frame = QtWidgets.QFrame()
+    frame.setObjectName("circuitCard")
+    frame.setStyleSheet("QFrame#circuitCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
+    grid = QtWidgets.QGridLayout(frame)
+    for column in range(0, 3):
+        grid.setColumnStretch(column, 1)
+    grid.addWidget(title, 0, 0, 1, 3)
+    return frame, grid
+
+
+def fill_grid(grid: QtWidgets.QGridLayout, old_labels: list, names: list) -> list:
+    for label in old_labels:
+        grid.removeWidget(label)
+        label.hide()
+        label.setParent(None)
+    labels = [QtWidgets.QLabel(name) for name in names]
+    for i in range(0, len(labels)):
+        grid.addWidget(labels[i], 1 + i // 3, i % 3)
+    return labels
