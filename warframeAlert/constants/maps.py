@@ -40,8 +40,9 @@ REGION_MAP = {
     21: {"it": "Zariman", "en": "Zariman"},
     22: {"it": "Duviri", "en": "Duviri"},
     23: {"it": "Höllvania", "en": "Höllvania"},
-    26: {"it": "Fornax", "en": "Fornax"},
-    27: {"it": "Perita", "en": "Perita"}
+
+    25: {"it": "Fornax", "en": "Fornax"},
+    26: {"it": "Perita", "en": "Perita"}
 
 }
 
@@ -348,17 +349,17 @@ NODE_NAME_IT = {
     "SolNode253": ("Descendia", "Refrattario Oscuro"),
     "SolNode257": ("Il Colpevole", "Refrattario Oscuro"),
 
-    "SolNode300": ("Plato", "Luna"),
-    "SolNode301": ("Grimaldi", "Luna"),
-    "SolNode302": ("Tycho", "Luna"),
+    "SolNode300": ("Plato", "Lua"),
+    "SolNode301": ("Grimaldi", "Lua"),
+    "SolNode302": ("Tycho", "Lua"),
 
-    "SolNode304": ("Copernicus", "Luna"),
-    "SolNode305": ("Stöfler", "Luna"),
-    "SolNode306": ("Pavlov", "Luna"),
-    "SolNode307": ("Zeipel", "Luna"),
-    "SolNode308": ("Apollo", "Luna"),
-    "SolNode309": ("Yuvarium", "Luna"),
-    "SolNode310": ("Circulus", "Luna"),
+    "SolNode304": ("Copernicus", "Lua"),
+    "SolNode305": ("Stöfler", "Lua"),
+    "SolNode306": ("Pavlov", "Lua"),
+    "SolNode307": ("Zeipel", "Lua"),
+    "SolNode308": ("Apollo", "Lua"),
+    "SolNode309": ("Yuvarium", "Lua"),
+    "SolNode310": ("Circulus", "Lua"),
 
     "SolNode400": ("Teshub", "Void"),
     "SolNode401": ("Hepit", "Void"),
@@ -541,7 +542,7 @@ NODE_NAME_IT = {
     "VoidToNeptuneShortcut": ("Verso Nettuno", "Void"),
     "PhobosToVoidShortcut": ("Verso il Void", "Phobos"),
     "PhobosToMarsShortcut": ("Verso Marte", "Phobos"),
-    "MoonToEarthShortcut": ("Verso la Terra", "Luna"),
+    "MoonToEarthShortcut": ("Verso la Terra", "Lua"),
     "DerelictToPlutoShortcut": ("Verso Plutone", "Relitto"),
 
     "EventNode0": ("Balor (Nodo Evento)", "Mercurio"),
@@ -704,4 +705,33 @@ NODE_NAME_IT = {
 
     "/Lotus/Types/Keys/SortieBossKeyPhorid": ("???", "Mercurio"),
     "/Lotus/Types/Keys/SyndicateCacheHuntBaseKeyItem_Key": ("Zona Abissale", "Cerere"),
+
+
+    "FornaxCasinoHub": ("Sala Ultima Fioritura", "Fornax"),
+    "FornaxDocksHub": ("Collettore 90-BF", "Fornax"),
+    "FornaxJunkyardHub": ("Ruggiardino Antico", "Fornax"),
+
+    "TauNode102": ("Assassinio", "Sala Ultima Fioritura"),
+    "TauNode103": ("Assassinio", "Ruggiardino Antico"),
+    "TauNode104": ("Cascata Void", "Sala Ultima Fioritura"),
+    "TauNode105": ("Cascata Void", "Ruggiardino Antico"),
+
+    "TauNode112": ("Caos", "Sala Ultima Fioritura"),
+    "TauNode113": ("Caos", "Collettore 90-BF"),
+
+    "TauNode120": ("Racket", "Collettore 90-BF"),
+    "TauNode121": ("Racket", "Ruggiardino Antico"),
+    "TauNode122": ("Spionaggio", "Collettore 90-BF"),
+    "TauNode123": ("Spionaggio", "Ruggiardino Antico"),
+    "TauNode124": ("Sopravvivenza", "Sala Ultima Fioritura"),
+    "TauNode125": ("Sopravviveza", "Collettore 90-BF"),
+
+    "PeritaHub": ("Oasi del Seminatore di Mondi", "Perita"),
+
+    "TauNode151": ("Olivine", "Perita"),
+    "TauNode152": ("OOid", "Perita"),
+    "TauNode153": ("Garnet", "Perita"),
+    "TauNode154": ("Silica", "Perita"),
+    "TauNode155": ("Coral", "Perita"),
+    "TauNode156": ("Basalt", "Perita"),
 }
