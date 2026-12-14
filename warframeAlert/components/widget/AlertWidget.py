@@ -83,6 +83,7 @@ class AlertWidget():
         else:
             temp.set_default_alert_image()
 
+        temp.create_frame()
         temp.AlertTime.TimeOut.connect(self.remove_finished)
         temp.AlertHide.clicked.connect(self.remove_finished)
         return temp

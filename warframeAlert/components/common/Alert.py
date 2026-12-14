@@ -46,10 +46,8 @@ class Alert():
         self.AlertHBox4 = QtWidgets.QHBoxLayout()
         self.AlertVBox = QtWidgets.QVBoxLayout()
 
-        self.AlertFrame = QtWidgets.QFrame()
-        self.AlertFrame.setObjectName("alertCard")
-        self.AlertFrame.setStyleSheet("QFrame#alertCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
-        self.AlertBox = QtWidgets.QHBoxLayout(self.AlertFrame)
+        self.AlertFrame = None
+        self.AlertBox = QtWidgets.QHBoxLayout()
 
         self.AlertHBox2.addWidget(self.AlertNode)
         self.AlertHBox2.addWidget(self.AlertPlanet)
@@ -152,7 +150,8 @@ class Alert():
         return self.HIDE
 
     def hide(self) -> None:
-        self.AlertFrame.hide()
+        if (self.AlertFrame is not None):
+            self.AlertFrame.hide()
         self.AlertImg.hide()
         self.AlertNode.hide()
         self.AlertPlanet.hide()
@@ -166,6 +165,12 @@ class Alert():
         self.AlertLoc.hide()
         self.AlertSpace.hide()
         self.AlertHide.hide()
+
+    def create_frame(self) -> None:
+        self.AlertFrame = QtWidgets.QFrame()
+        self.AlertFrame.setObjectName("alertCard")
+        self.AlertFrame.setStyleSheet("QFrame#alertCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
+        self.AlertFrame.setLayout(self.AlertBox)
 
     def remove(self) -> None:
         self.AlertTime.stop_timer()

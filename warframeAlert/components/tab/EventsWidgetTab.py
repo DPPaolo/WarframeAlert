@@ -491,6 +491,7 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
         if (alert is not None):
             temp.add_event_object(EmptySpace().SpaceBox)
             temp.add_event_object(alert.AlertBox)
+            temp.add_event_object(EmptySpace().SpaceBox)
 
     # Rewards Data
     goal = []

@@ -35,47 +35,27 @@ def get_bounty_file_name_prefix(file_name: str) -> str:
 
 
 def parse_reward(data: MissionReward) -> str:
-    temp_rew = ""
+    rewards = []
+    prefix = ""
     if ('randomizedItems' in data):
-        temp_rew += translate("warframeUtils", "randomItem") + " " + data['randomizedItems'] + " "
+        prefix = translate("warframeUtils", "randomItem") + " " + data['randomizedItems'] + " "
 
-    if ('items' in data):
-        len_data = len(data['items'])
-        for i in range(0, len_data):
-            temp_rew += get_item_name(data['items'][i])
-            if (i+1 < len_data):
-                temp_rew += " + "
+    for item in data.get('items', []):
+        rewards.append(get_item_name(item))
 
-    if ('countedItems' in data):
-        len_data = len(data['countedItems'])
-        if (len_data > 0):
-            if ("items" in data and len(data['items']) > 0):
-                temp_rew += " + "
-            for i in range(0, len_data):
-                temp_rew += str(data['countedItems'][i]['ItemCount']) + " x "
-                temp_rew += get_item_name(data['countedItems'][i]['ItemType'])
+    for item in data.get('countedItems', []):
+        rewards.append(str(item['ItemCount']) + " x " + get_item_name(item['ItemType']))
 
-    if ('countedStoreItems' in data):
-        len_data = len(data['countedStoreItems'])
-        if (len_data > 0):
-            if ("items" in data and len(data['items']) > 0):
-                temp_rew += " + "
-            for i in range(0, len_data):
-                temp_rew += str(data['countedStoreItems'][i]['ItemCount']) + " x "
-                temp_rew += get_item_name(data['countedStoreItems'][i]['StoreItem'])
+    for item in data.get('countedStoreItems', []):
+        rewards.append(str(item['ItemCount']) + " x " + get_item_name(item['StoreItem']))
 
-    if ('xp' in data):
-        if (data['xp'] != 0):
-            temp_rew += " + " + str(data['xp']) + " " + translate("warframeUtils", "affinity")
+    if (data.get('xp', 0) != 0):
+        rewards.append(str(data['xp']) + " " + translate("warframeUtils", "affinity"))
 
-    if ('credits' in data):
-        if (data['credits'] != 0):
-            if (temp_rew == ""):
-                temp_rew += str(data['credits']) + " " + translate("warframeUtils", "credits")
-            else:
-                temp_rew += " + " + str(data['credits']) + " " + translate("warframeUtils", "credits")
+    if (data.get('credits', 0) != 0):
+        rewards.append(str(data['credits']) + " " + translate("warframeUtils", "credits"))
 
-    return temp_rew
+    return prefix + " + ".join(rewards)
 
 
 def get_weapon_part(part: str) -> str:
