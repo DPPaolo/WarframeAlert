@@ -3,7 +3,6 @@ from PyQt6 import QtGui, QtWidgets, QtCore
 
 from warframeAlert.components.common.CommonImages import CommonImages
 from warframeAlert.components.common.Countdown import Countdown
-from warframeAlert.components.common.EmptySpace import EmptySpace
 from warframeAlert.constants.files import DEFAULT_ALERT_IMAGE, IMAGE_NAME
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
@@ -42,17 +41,15 @@ class Alert():
         self.AlertRew.setFont(self.Font)
 
         self.AlertHBox0 = QtWidgets.QHBoxLayout()
-        self.AlertHBox1 = QtWidgets.QHBoxLayout()
         self.AlertHBox2 = QtWidgets.QHBoxLayout()
         self.AlertHBox3 = QtWidgets.QHBoxLayout()
         self.AlertHBox4 = QtWidgets.QHBoxLayout()
-        self.AlertHBox5 = QtWidgets.QHBoxLayout()
         self.AlertVBox = QtWidgets.QVBoxLayout()
 
-        self.AlertBox = QtWidgets.QHBoxLayout()
-
-        self.AlertHBox1.addStretch(1)
-        self.AlertHBox1.addWidget(self.AlertHide)
+        self.AlertFrame = QtWidgets.QFrame()
+        self.AlertFrame.setObjectName("alertCard")
+        self.AlertFrame.setStyleSheet("QFrame#alertCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
+        self.AlertBox = QtWidgets.QHBoxLayout(self.AlertFrame)
 
         self.AlertHBox2.addWidget(self.AlertNode)
         self.AlertHBox2.addWidget(self.AlertPlanet)
@@ -60,6 +57,7 @@ class Alert():
         self.AlertHBox2.addWidget(self.AlertLevel)
         self.AlertHBox2.addStretch(1)
         self.AlertHBox2.addWidget(self.AlertTime.TimeLab)
+        self.AlertHBox2.addWidget(self.AlertHide)
 
         self.AlertHBox3.addWidget(self.AlertMis)
         self.AlertHBox3.addWidget(self.AlertFaction)
@@ -73,12 +71,9 @@ class Alert():
         self.AlertHBox4.addWidget(self.AlertSpace)
 
         self.AlertVBox.addLayout(self.AlertHBox0)
-        self.AlertVBox.addLayout(self.AlertHBox1)
         self.AlertVBox.addLayout(self.AlertHBox2)
         self.AlertVBox.addLayout(self.AlertHBox3)
         self.AlertVBox.addLayout(self.AlertHBox4)
-        self.AlertVBox.addLayout(self.AlertHBox5)
-        self.AlertVBox.addLayout(EmptySpace().SpaceBox)
 
         self.AlertBox.addWidget(self.AlertImg.image)
         self.AlertBox.addLayout(self.AlertVBox)
@@ -101,7 +96,7 @@ class Alert():
         self.AlertLevel.setToolTip(translate("alert", "difficulty") + ": " + str(difficulty))
         self.AlertLoc.setToolTip(translate("alert", "enemy_type") + ": " + get_last_item_with_backslash(enemy_spec))
         if (extra_enemy_spec != ""):
-            self.AlertLoc.setToolTip(self.AlertLoc.text() + "\n" +
+            self.AlertLoc.setToolTip(self.AlertLoc.toolTip() + "\n" +
                                      translate("alert", "extra_enemy_type") + ": " +
                                      get_last_item_with_backslash(extra_enemy_spec))
 
@@ -125,6 +120,7 @@ class Alert():
         self.AlertNode.setToolTip(translate("alert", "unlock") + ":" + unlock)
 
     def hide_alert_data(self) -> None:
+        self.HIDE = True
         self.hide()
         LogHandler.debug(translate("alert", "hidedAlert") + ":" + str(self.alert_id))
 
@@ -136,7 +132,7 @@ class Alert():
             return False
         fp.close()
         for line in data:
-            if (self.alert_id in line):
+            if (line.rstrip().endswith(":" + self.alert_id)):
                 return True
         return False
 
@@ -156,6 +152,7 @@ class Alert():
         return self.HIDE
 
     def hide(self) -> None:
+        self.AlertFrame.hide()
         self.AlertImg.hide()
         self.AlertNode.hide()
         self.AlertPlanet.hide()
@@ -169,6 +166,11 @@ class Alert():
         self.AlertLoc.hide()
         self.AlertSpace.hide()
         self.AlertHide.hide()
+
+    def remove(self) -> None:
+        self.AlertTime.stop_timer()
+        self.AlertFrame.hide()
+        self.AlertFrame.setParent(None)
 
     def set_alert_image(self, url_image: str, item: str) -> None:
         if (item in IMAGE_NAME):

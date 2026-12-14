@@ -96,9 +96,9 @@ def create_alert(alert: AlertMissionInfo, alert_id: str) -> Alert | SpecialAlert
         # Base Data
         node, plan = get_node(alert['location'])
         mis_type = get_mission_type(alert['missionType'])
-        if ('nightmare' in alert):
+        if (alert.get('nightmare')):
             mis_type += " (Nightmare)"
-        if ('archwingRequired' in alert or 'isSharkwingMission' in alert):
+        if (alert.get('archwingRequired') or alert.get('isSharkwingMission')):
             mis_type += " (Archwing)"
         faction = "(" + get_faction(alert['faction']) + ")"
         max_lv = alert['maxEnemyLevel']
