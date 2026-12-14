@@ -8,7 +8,7 @@ from warframeAlert.constants.warframeTypes import FeaturedGuilds, PrimeAccessAva
     HiddenPlatformsType, TempData, ExperimentRecommended
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
-from warframeAlert.utils.commonUtils import bool_to_yes_no
+from warframeAlert.utils.commonUtils import bool_to_yes_no, print_traceback
 from warframeAlert.utils.gameTranslationUtils import get_node
 from warframeAlert.utils.logUtils import LogHandler
 from warframeAlert.utils.stringUtils import divide_message
@@ -34,7 +34,8 @@ class GeneralInfoWidget():
         self.PrimeAccess = QtWidgets.QLabel("N/D")
         self.PrimeVaultLab = QtWidgets.QLabel(translate("generalWidget", "primeVaultState") + ": ")
         self.PrimeVault = QtWidgets.QLabel("N/D")
-        self.FeaturedDojoLab = QtWidgets.QLabel(translate("generalWidget", "featuredDojo") + ": ")
+        self.FeaturedDojoLab = QtWidgets.QLabel(translate("generalWidget", "featuredDojo"))
+        self.FeaturedDojoLab.setFont(font)
         self.FeaturedDojo = QtWidgets.QLabel("N/D")
 
         self.gridOther = QtWidgets.QGridLayout(self.generalInfoWidget)
@@ -50,8 +51,13 @@ class GeneralInfoWidget():
         self.gridOther.addWidget(self.PrimeAccess, 5, 1)
         self.gridOther.addWidget(self.PrimeVaultLab, 6, 0)
         self.gridOther.addWidget(self.PrimeVault, 6, 1)
-        self.gridOther.addWidget(self.FeaturedDojoLab, 7, 0)
-        self.gridOther.addWidget(self.FeaturedDojo, 7, 1)
+        self.DojoFrame = QtWidgets.QFrame()
+        self.DojoFrame.setObjectName("dojoCard")
+        self.DojoFrame.setStyleSheet("QFrame#dojoCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
+        dojo_box = QtWidgets.QVBoxLayout(self.DojoFrame)
+        dojo_box.addWidget(self.FeaturedDojoLab)
+        dojo_box.addWidget(self.FeaturedDojo)
+        self.gridOther.addWidget(self.DojoFrame, 7, 0, 1, 2)
 
         self.ExperimentsLab = QtWidgets.QLabel(translate("generalWidget", "experiments") + ": ")
         self.Experiments = QtWidgets.QPlainTextEdit()
@@ -92,8 +98,8 @@ class GeneralInfoWidget():
 
     def parse_featured_dojo(self, data: FeaturedGuilds) -> None:
         guild = []
-        if (data):
-            for dojo in data:
+        for dojo in data:
+            try:
                 dojo_id = dojo['_id']['$oid']
                 alliance_id = None
                 if ('AllianceId' in dojo):
@@ -102,45 +108,27 @@ class GeneralInfoWidget():
                 name = dojo['Name']
                 emblem_active = dojo['Emblem'] if 'Emblem' in dojo else False
                 hidden_platform = dojo['HiddenPlatforms'] if 'HiddenPlatforms' in dojo else None
-                guild.append((name, dojo_id, alliance_id, emblem_active, tier, hidden_platform))
-            self.set_featured_dojo(guild)
+                guild.append((name, dojo_id, alliance_id, emblem_active, tier, hidden_platform, dojo.get('IconOverride')))
+            except Exception as er:
+                LogHandler.err(translate("otherWidgetTab", "featureDojoUpdateError") + ": " + repr(er))
+                print_traceback(translate("otherWidgetTab", "featureDojoUpdateError") + ": " + repr(er))
+        self.set_featured_dojo(guild)
 
-    def set_featured_dojo(self, dojo:  list[tuple[str, str, str, bool, int, HiddenPlatformsType]]) -> None:
-        data = tooltip = ""
+    def set_featured_dojo(self, dojo:  list[tuple[str, str, str, bool, int, HiddenPlatformsType, int]]) -> None:
+        lines = []
+        tooltip = ""
 
-        for elem in dojo:
-            tier = elem[4] % 5
+        for name, dojo_id, alliance_id, emblem_active, tier, hidden_platform, icon in sorted(dojo, key=lambda item: item[4], reverse=True):
+            tier_name, tier_id_name = get_clan_tier_names(tier)
+            lines.append(tier_name + ": " + name)
+            tooltip += tier_id_name + ": " + dojo_id
+            tooltip += build_dojo_tooltip_line(alliance_id, emblem_active, hidden_platform, icon)
 
-            if (tier == 0):
-                data += translate("generalWidget", "tier1") + ": " + elem[0] + "\n"
-                tooltip += translate("generalWidget", "tier1Id") + ": " + elem[1]
-                tooltip += build_dojo_tooltip_line(elem[1], elem[2], elem[3], elem[5])
-
-            if (tier == 1):
-                data += translate("generalWidget", "tier2") + ": " + elem[0] + "\n"
-                tooltip += translate("generalWidget", "tier2Id") + ": " + elem[1]
-                tooltip += build_dojo_tooltip_line(elem[1], elem[2], elem[3], elem[5])
-
-            if (tier == 2):
-                data += translate("generalWidget", "tier3") + ": " + elem[0] + "\n"
-                tooltip += translate("generalWidget", "tier3Id") + ": " + elem[1]
-                tooltip += build_dojo_tooltip_line(elem[1], elem[2], elem[3], elem[5])
-
-            if (tier == 3):
-                data += translate("generalWidget", "tier4") + ": " + elem[0] + "\n"
-                tooltip += translate("generalWidget", "tier4Id") + ": " + elem[1]
-                tooltip += build_dojo_tooltip_line(elem[1], elem[2], elem[3], elem[5])
-
-            if (tier == 4):
-                data += translate("generalWidget", "tier5") + ": " + elem[0] + "\n"
-                tooltip += translate("generalWidget", "tier5Id") + ": " + elem[1]
-                tooltip += build_dojo_tooltip_line(elem[1], elem[2], elem[3], elem[5])
-
-        self.FeaturedDojo.setText(data)
-        self.FeaturedDojo.setToolTip(tooltip)
+        self.FeaturedDojo.setText("\n".join(lines) if lines else "N/D")
+        self.FeaturedDojo.setToolTip(tooltip.rstrip("\n"))
 
     def reset_featured_dojo(self) -> None:
-        self.FeaturedDojo.setText("N/D")
+        self.set_featured_dojo([])
 
     def parse_prime_access(self, prime: PrimeAccessAvailability, vault_available: PrimeVaultAvailabilities) -> None:
         self.PrimeVault.setText("")
@@ -169,20 +157,33 @@ class GeneralInfoWidget():
         self.PrimeVault.setText("N/D")
 
 
-def build_dojo_tooltip_line(dojo_id: str, alliance_id: str, has_emblem: bool, platform: HiddenPlatformsType) -> str:
-    tooltip = " ("
+def get_clan_tier_names(tier: int) -> tuple[str, str]:
+    names = {1: (translate("generalWidget", "tier1"), translate("generalWidget", "tier1Id")),
+             2: (translate("generalWidget", "tier2"), translate("generalWidget", "tier2Id")),
+             3: (translate("generalWidget", "tier3"), translate("generalWidget", "tier3Id")),
+             4: (translate("generalWidget", "tier4"), translate("generalWidget", "tier4Id")),
+             5: (translate("generalWidget", "tier5"), translate("generalWidget", "tier5Id"))}
+    return names.get(tier, ("Tier " + str(tier), "ID Tier " + str(tier)))
+
+
+def get_hidden_platforms(platform: HiddenPlatformsType) -> list:
+    names = (('PLATFORM_CROSS_PLATFORM', translate("generalWidget", "crossPlatform")),
+             ('PLATFORM_IOS', translate("generalWidget", "ios")),
+             ('PLATFORM_SWITCH', translate("generalWidget", "switch")))
+    return [name for key, name in names if platform and platform.get(key)]
+
+
+def build_dojo_tooltip_line(alliance_id: str, has_emblem: bool, platform: HiddenPlatformsType,
+                            icon: int) -> str:
     if (alliance_id is not None):
         tooltip = " (" + translate("generalWidget", "guildAllianceId") + " " + alliance_id + ", "
     else:
-        tooltip += dojo_id + " " + translate("generalWidget", "noAlliance") + ", "
+        tooltip = " (" + translate("generalWidget", "noAlliance") + ", "
     tooltip += translate("generalWidget", "hasEmblem") + ": " + bool_to_yes_no(has_emblem)
-    if (platform is not None):
-        tooltip += ","
-        cross_platform = False if ('PLATFORM_CROSS_PLATFORM' not in platform) else platform['PLATFORM_CROSS_PLATFORM']
-        ios = False if ('PLATFORM_IOS' not in platform) else platform['PLATFORM_IOS']
-        switch = False if ('PLATFORM_SWITCH' not in platform) else platform['PLATFORM_SWITCH']
-        tooltip += translate("generalWidget", "crossPlatform") + ": " + bool_to_yes_no(cross_platform)
-        tooltip += ", " + translate("generalWidget", "ios") + ": " + bool_to_yes_no(ios)
-        tooltip += ", " + translate("generalWidget", "switch") + ": " + bool_to_yes_no(switch)
+    hidden = get_hidden_platforms(platform)
+    if (hidden):
+        tooltip += ", " + translate("generalWidget", "hiddenOn") + ": " + ", ".join(hidden)
+    if (icon is not None):
+        tooltip += ", IconOverride: " + str(icon)
     tooltip += ")\n"
     return tooltip

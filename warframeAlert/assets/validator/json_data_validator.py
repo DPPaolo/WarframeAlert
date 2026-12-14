@@ -2123,17 +2123,11 @@ featured_guilds_schema = {
                 "Tier": {
                     "type": "integer"
                 },
-                "Icon": {
-                    "type": "integer"
-                },
                 "IconOverride": {
                     "type": "integer"
                 },
                 "Emblem": {
                     "type": "boolean"
-                },
-                "OriginalPlatform": {
-                    "type": "integer"
                 },
                 "_id": {
                     "type": "object",

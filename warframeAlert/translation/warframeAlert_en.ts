@@ -1396,7 +1396,7 @@
     <message>
         <location filename="../components/widget/GeneralInfoWidget.py" line="190"/>
         <source>ios</source>
-        <translation>Ios</translation>
+        <translation>iOS</translation>
     </message>
     <message>
         <location filename="../components/widget/GeneralInfoWidget.py" line="191"/>
@@ -1407,6 +1407,11 @@
         <location filename="../components/widget/GeneralInfoWidget.py" line="1"/>
         <source>experiments</source>
         <translation>Experiments</translation>
+    </message>
+    <message>
+        <location filename="../components/widget/GeneralInfoWidget.py" line="1"/>
+        <source>hiddenOn</source>
+        <translation>hidden on</translation>
     </message>
 </context>
 <context>

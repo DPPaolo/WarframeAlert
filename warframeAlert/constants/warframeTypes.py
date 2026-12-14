@@ -176,10 +176,8 @@ class HiddenPlatformsType(TypedDict, total=False):
 class FeaturedGuild(TypedDict, total=False):
     Name: str
     Tier: int
-    Icon: int
     IconOverride: int
     Emblem: bool
-    OriginalPlatform: int
     _id: IdType
     HiddenPlatforms: HiddenPlatformsType
     AllianceId: IdType
