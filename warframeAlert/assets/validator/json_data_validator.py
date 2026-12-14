@@ -640,7 +640,6 @@ experiment_recommended_schema = {
     "definitions": {
         "experimentRecommended": {
             "type": "object",
-            "additionalProperties": False,
             "properties": {
             },
             "required": [],

@@ -1403,6 +1403,11 @@
         <source>switch</source>
         <translation>Nintendo Switch</translation>
     </message>
+    <message>
+        <location filename="../components/widget/GeneralInfoWidget.py" line="1"/>
+        <source>experiments</source>
+        <translation>Esperimenti</translation>
+    </message>
 </context>
 <context>
     <name>globalUpgrade</name>

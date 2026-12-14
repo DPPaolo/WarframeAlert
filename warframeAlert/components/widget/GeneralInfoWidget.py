@@ -1,9 +1,11 @@
 # coding=utf-8
+import json
+
 from PyQt6 import QtWidgets, QtCore, QtGui
 
 from warframeAlert.components.common.Countdown import Countdown
 from warframeAlert.constants.warframeTypes import FeaturedGuilds, PrimeAccessAvailability, PrimeVaultAvailabilities, \
-    HiddenPlatformsType, TempData
+    HiddenPlatformsType, TempData, ExperimentRecommended
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
 from warframeAlert.utils.commonUtils import bool_to_yes_no
@@ -51,6 +53,13 @@ class GeneralInfoWidget():
         self.gridOther.addWidget(self.FeaturedDojoLab, 7, 0)
         self.gridOther.addWidget(self.FeaturedDojo, 7, 1)
 
+        self.ExperimentsLab = QtWidgets.QLabel(translate("generalWidget", "experiments") + ": ")
+        self.Experiments = QtWidgets.QPlainTextEdit()
+        self.Experiments.setReadOnly(True)
+        self.gridOther.addWidget(self.ExperimentsLab, 8, 0)
+        self.gridOther.addWidget(self.Experiments, 9, 0, 1, 2)
+        self.parse_experiments([])
+
         self.generalInfoWidget.setLayout(self.gridOther)
         self.gridOther.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
 
@@ -75,6 +84,11 @@ class GeneralInfoWidget():
         self.DTLDSActivated.setText(dtls_active_text)
         self.WorldSeed.setText(divide_message(world_seed, 100))
         self.SentientAnomalies.setText(anomalies_text)
+
+    def parse_experiments(self, data: ExperimentRecommended) -> None:
+        self.Experiments.setPlainText(json.dumps(data, indent=2, ensure_ascii=False) if data else "")
+        self.ExperimentsLab.setHidden(not data)
+        self.Experiments.setHidden(not data)
 
     def parse_featured_dojo(self, data: FeaturedGuilds) -> None:
         guild = []

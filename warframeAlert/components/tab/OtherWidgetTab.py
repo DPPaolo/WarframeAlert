@@ -108,9 +108,9 @@ class OtherWidgetTab():
 
     def update_experiment_recommended(self, data: ExperimentRecommended) -> None:
         try:
-            self.get_widget()
-            if (data != []):
+            if (data):
                 print(data)
+            self.generalWidget.parse_experiments(data)
         except Exception as er:
             LogHandler.err(translate("otherWidgetTab", "experimentUpdateError") + ": " + str(er))
             commonUtils.print_traceback(translate("otherWidgetTab", "experimentUpdateError") + ": " + str(er))
