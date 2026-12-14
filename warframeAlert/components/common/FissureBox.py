@@ -16,6 +16,7 @@ class FissureBox():
         self.FisNode = QtWidgets.QLabel("N/D")
         self.FisPlan = QtWidgets.QLabel("N/D")
         self.FisMis = QtWidgets.QLabel("N/D")
+        self.FisFaction = QtWidgets.QLabel("")
         self.FisTier = QtWidgets.QLabel("N/D")
         self.FisTime = Countdown()
         self.fissure_id = fissure_id
@@ -27,27 +28,44 @@ class FissureBox():
         self.FisMis.setFont(self.Font)
         self.FisTier.setFont(self.Font)
 
-        self.FisBox = QtWidgets.QHBoxLayout()
+        self.widgets = [self.FisNode, self.FisPlan, self.FisMis, self.FisFaction, self.FisTime.TimeLab, self.FisTier]
+        self.tier_number = 0
+        self.init = 0
+        self.end = 0
 
-        self.FisBox.addWidget(self.FisNode)
-        self.FisBox.addWidget(self.FisPlan)
-        self.FisBox.addWidget(self.FisMis)
-        self.FisBox.addWidget(self.FisTime.TimeLab)
-        self.FisBox.addWidget(self.FisTier)
-
-        self.FisTime.TimeOut.connect(self.hide)
+        self.FisTime.TimeOut.connect(self.on_timeout)
 
     def set_fissure_data(self, node: str, planet: str, mission: str, init: int, end: int,
                          tier: str, region: str) -> None:
         self.region = region
+        self.init = int(init[:10])
+        self.end = int(end[:10])
         self.FisNode.setText(node)
         self.FisPlan.setText(planet)
         self.FisMis.setText(mission)
         self.FisTier.setText(tier)
 
-        self.FisTime.set_countdown(end[:10])
         self.FisTime.set_tooltip(translate("fissureBox", "fissureStart") + " " + timeUtils.get_time(init[:10]))
+        if (self.is_upcoming()):
+            self.FisTime.set_name(translate("fissureBox", "startsIn"))
+            self.FisTime.set_countdown(self.init)
+        else:
+            self.FisTime.set_countdown(self.end)
         self.FisTime.start()
+
+    def set_faction(self, faction: str) -> None:
+        self.FisFaction.setText(faction)
+
+    def is_upcoming(self) -> bool:
+        return self.init > int(timeUtils.get_local_time())
+
+    def on_timeout(self) -> None:
+        if (self.is_expired()):
+            self.hide()
+        else:
+            self.FisTime.set_name("")
+            self.FisTime.set_countdown(self.end)
+            self.FisTime.start()
 
     def get_fissure_id(self) -> str:
         return self.fissure_id
@@ -59,11 +77,8 @@ class FissureBox():
         return self.FisNode.text() + " " + self.FisPlan.text() + "\n" + self.FisMis.text()
 
     def is_expired(self) -> bool:
-        return (int(self.FisTime.get_time()) - int(timeUtils.get_local_time())) < 0
+        return self.end - int(timeUtils.get_local_time()) < 0
 
     def hide(self) -> None:
-        self.FisNode.hide()
-        self.FisPlan.hide()
-        self.FisMis.hide()
-        self.FisTier.hide()
-        self.FisTime.hide()
+        for widget in self.widgets:
+            widget.hide()

@@ -924,6 +924,11 @@
         <source>fissureStart</source>
         <translation>Iniziata il</translation>
     </message>
+    <message>
+        <location filename="../components/common/FissureBox.py" line="60"/>
+        <source>startsIn</source>
+        <translation>Inizia tra</translation>
+    </message>
 </context>
 <context>
     <name>fissureWidgetTab</name>

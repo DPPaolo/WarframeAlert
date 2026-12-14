@@ -1,5 +1,5 @@
 # coding=utf-8
-import time
+import weakref
 
 from PyQt6 import QtCore, QtWidgets, sip
 
@@ -8,42 +8,51 @@ from warframeAlert.utils import timeUtils, commonUtils
 from warframeAlert.utils.logUtils import LogHandler
 
 
-class Countdown(QtCore.QThread):
+class Countdown(QtCore.QObject):
     TimeOut = QtCore.pyqtSignal()
     time = 0
+    instances: weakref.WeakSet = weakref.WeakSet()
+    timer: QtCore.QTimer = None
 
     def __init__(self, *name) -> None:
-        QtCore.QThread.__init__(self)
-        self.deleted = 0
-        self.stop = 0
+        QtCore.QObject.__init__(self)
+        self.stop = 1
         if name:
             self.name = name[0]
         else:
             self.name = ""
         self.TimeLab = QtWidgets.QLabel(self.name)
 
-    def __del__(self) -> None:
-        self.deleted = 1
-        try:
-            self.wait()
-        except RuntimeError:
-            pass
+    @classmethod
+    def tick(cls) -> None:
+        for countdown in list(cls.instances):
+            countdown.update_label()
 
-    def run(self) -> None:
-        while (not self.deleted):
-            if not self.stop:
-                end_time = int(self.time) - int(timeUtils.get_local_time())
-                self.stop = 0
-                try:
-                    if (not sip.isdeleted(self.TimeLab)):
-                        self.calculate_time(end_time)
-                except Exception as er:
-                    commonUtils.print_traceback(translate("countdown", "countdown_error") + ":\n" + str(end_time))
-                    LogHandler.err(translate("countdown", "countdown_error") + " " + str(end_time))
-                    LogHandler.err(str(er))
-                    end_time = translate("countdown", "Error")
-                    self.TimeLab.setText(self.name + str(end_time))
-            time.sleep(1)
+    def start(self) -> None:
+        self.stop = 0
+        Countdown.instances.add(self)
+        if (Countdown.timer is None):
+            Countdown.timer = QtCore.QTimer()
+            Countdown.timer.timeout.connect(Countdown.tick)
+            Countdown.timer.start(1000)
+        if (self.get_remaining_time() >= 0):
+            self.update_label()
+
+    def get_remaining_time(self) -> int:
+        return int(self.time) - int(timeUtils.get_local_time())
+
+    def update_label(self) -> None:
+        if (self.stop or sip.isdeleted(self.TimeLab)):
+            return
+        end_time = self.get_remaining_time()
+        try:
+            self.calculate_time(end_time)
+        except Exception as er:
+            commonUtils.print_traceback(translate("countdown", "countdown_error") + ":\n" + str(end_time))
+            LogHandler.err(translate("countdown", "countdown_error") + " " + str(end_time))
+            LogHandler.err(str(er))
+            self.stop = 1
+            self.TimeLab.setText(self.name + translate("countdown", "Error"))
 
     def get_time(self) -> int:
         return self.time

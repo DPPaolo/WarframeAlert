@@ -50,17 +50,32 @@ def get_node_en(name: str) -> Tuple[str, str]:
         return name, "(????)"
     fp.close()
     json_data = json.loads(data)
-    found = 0
     if (name in json_data):
         value = json_data[name]['value'].replace("\n", "")
-        if (" " not in value):
+        node, separator, planet = value.rpartition(" (")
+        if (not separator):
             return value, "(????)"
-        data = value.split(" ")
-        if (len(data) >= 2 and "(" not in value):
-            return value, "(????)"
-        return data[0], data[1]
-    if (found == 0):
-        return name, "(????)"
+        return node, "(" + planet
+    if (name in NODE_NAME_IT):
+        return get_node_it(name)
+    return name, "(????)"
+
+
+def get_sol_nodes() -> dict:
+    try:
+        with open("data" + get_separator() + "SolNodes.json") as fp:
+            return json.load(fp)
+    except (OSError, ValueError):
+        LogHandler.err(translate("gameTranslation", "errorFileSolNodes"))
+        return {}
+
+
+def translate_node_mission(mission: str) -> str:
+    name = "Exterminate" if mission == "Extermination" else mission
+    for names in MISSION_TYPE.values():
+        if (names['en'] == name):
+            return names[OptionsHandler.get_option("Language", str)]
+    return mission
 
 
 def get_faction(name: str) -> str:
