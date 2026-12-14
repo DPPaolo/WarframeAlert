@@ -1413,6 +1413,11 @@
         <source>hiddenOn</source>
         <translation>nascosto su</translation>
     </message>
+    <message>
+        <location filename="../components/widget/GeneralInfoWidget.py" line="1"/>
+        <source>unknownDojoIcon</source>
+        <translation>Icona del dojo sconosciuta</translation>
+    </message>
 </context>
 <context>
     <name>globalUpgrade</name>

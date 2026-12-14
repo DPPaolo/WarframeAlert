@@ -9,9 +9,16 @@ from warframeAlert.constants.warframeTypes import FeaturedGuilds, PrimeAccessAva
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
 from warframeAlert.utils.commonUtils import bool_to_yes_no, print_traceback
+from warframeAlert.utils.fileUtils import get_cur_dir, get_separator
 from warframeAlert.utils.gameTranslationUtils import get_node
 from warframeAlert.utils.logUtils import LogHandler
 from warframeAlert.utils.stringUtils import divide_message
+
+
+DOJO_ICON_SIZE = 32
+TIER_DOJO_ICONS = {1: "GhostLeaderEmblem.png", 2: "ShadowLeaderEmblem.png", 3: "StormLeaderEmblem.png",
+                   4: "MountainLeaderEmblem.png", 5: "MoonLeaderEmblem.png"}
+SPECIAL_DOJO_ICONS = {1: "DojoTorii.png", 2: "DojoLaurel.png", 9: "DojoTennobaum.png"}
 
 
 class GeneralInfoWidget():
@@ -57,6 +64,11 @@ class GeneralInfoWidget():
         dojo_box = QtWidgets.QVBoxLayout(self.DojoFrame)
         dojo_box.addWidget(self.FeaturedDojoLab)
         dojo_box.addWidget(self.FeaturedDojo)
+        self.dojo_rows = []
+        self.DojoGrid = QtWidgets.QGridLayout()
+        self.DojoGrid.setColumnStretch(1, 1)
+        self.DojoGrid.setColumnStretch(3, 1)
+        dojo_box.addLayout(self.DojoGrid)
         self.gridOther.addWidget(self.DojoFrame, 7, 0, 1, 2)
 
         self.ExperimentsLab = QtWidgets.QLabel(translate("generalWidget", "experiments") + ": ")
@@ -115,17 +127,35 @@ class GeneralInfoWidget():
         self.set_featured_dojo(guild)
 
     def set_featured_dojo(self, dojo:  list[tuple[str, str, str, bool, int, HiddenPlatformsType, int]]) -> None:
-        lines = []
-        tooltip = ""
+        for icon_label, text_label in self.dojo_rows:
+            for label in (icon_label, text_label):
+                self.DojoGrid.removeWidget(label)
+                label.hide()
+                label.setParent(None)
+        self.dojo_rows = []
+        rows = (len(dojo) + 1) // 2
 
         for name, dojo_id, alliance_id, emblem_active, tier, hidden_platform, icon in sorted(dojo, key=lambda item: item[4], reverse=True):
             tier_name, tier_id_name = get_clan_tier_names(tier)
-            lines.append(tier_name + ": " + name)
-            tooltip += tier_id_name + ": " + dojo_id
+            tooltip = tier_id_name + ": " + dojo_id
             tooltip += build_dojo_tooltip_line(alliance_id, emblem_active, hidden_platform, icon)
 
-        self.FeaturedDojo.setText("\n".join(lines) if lines else "N/D")
-        self.FeaturedDojo.setToolTip(tooltip.rstrip("\n"))
+            icon_label = QtWidgets.QLabel()
+            icon_label.setFixedSize(DOJO_ICON_SIZE, DOJO_ICON_SIZE)
+            image = get_dojo_icon(tier, icon)
+            if (image is not None):
+                icon_label.setPixmap(load_dojo_icon(image, self.DojoFrame.devicePixelRatioF()))
+            text_label = QtWidgets.QLabel(tier_name + ": " + name)
+            text_label.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+            for label in (icon_label, text_label):
+                label.setToolTip(tooltip.rstrip("\n"))
+
+            column, row = divmod(len(self.dojo_rows), rows)
+            self.DojoGrid.addWidget(icon_label, row, column * 2)
+            self.DojoGrid.addWidget(text_label, row, column * 2 + 1)
+            self.dojo_rows.append((icon_label, text_label))
+
+        self.FeaturedDojo.setHidden(len(self.dojo_rows) > 0)
 
     def reset_featured_dojo(self) -> None:
         self.set_featured_dojo([])
@@ -155,6 +185,26 @@ class GeneralInfoWidget():
     def reset_prime_access(self) -> None:
         self.PrimeAccess.setText("N/D")
         self.PrimeVault.setText("N/D")
+
+
+def get_dojo_icon(tier: int, icon: int) -> str | None:
+    if (icon in SPECIAL_DOJO_ICONS):
+        return SPECIAL_DOJO_ICONS[icon]
+    if (icon in (None, 4, 5, 6) and tier in TIER_DOJO_ICONS):
+        return TIER_DOJO_ICONS[tier]
+    message = translate("generalWidget", "unknownDojoIcon") + ": IconOverride " + str(icon) + ", Tier " + str(tier)
+    print(message)
+    LogHandler.err(message)
+    return None
+
+
+def load_dojo_icon(image: str, ratio: float) -> QtGui.QPixmap:
+    path = get_separator().join([get_cur_dir(), "assets", "icon", image])
+    size = round(DOJO_ICON_SIZE * ratio)
+    pixmap = QtGui.QPixmap(path).scaled(size, size, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+                                        QtCore.Qt.TransformationMode.SmoothTransformation)
+    pixmap.setDevicePixelRatio(ratio)
+    return pixmap
 
 
 def get_clan_tier_names(tier: int) -> tuple[str, str]:

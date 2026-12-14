@@ -345,6 +345,8 @@ SEASON_CHALLENGE = {
         ("Ollie Oop!", "Gioca a Ollie's Crash Course e completa una gara", 4500),
     "/Lotus/Types/Challenges/Seasons/WeeklyHard/SeasonWeeklyHardSpiderHunt":
         ("Caccia al ragno", "Completa una missone Tesstrice di Isolle di Duviri", 4500),
+    "/Lotus/Types/Challenges/Seasons/Weekly/SeasonWeeklyRifleOffense":
+        ("Attacco con Fucile", "Uccidi 150 nemici con un Fucile primario", 4500),
 
 
     # WEEKLY ELITE
