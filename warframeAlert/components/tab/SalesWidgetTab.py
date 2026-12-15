@@ -3,12 +3,12 @@ from PyQt6 import QtWidgets, QtCore
 
 from warframeAlert.components.common.InGameMarketBox import InGameMarketBox
 from warframeAlert.components.common.SalesBox import SalesBox
-from warframeAlert.constants.warframeTypes import FlashSales, FlashSale, InGameMarket, InGameMarketLandingPage
+from warframeAlert.constants.warframeTypes import FlashSales, FlashSale, InGameMarket
 from warframeAlert.services.optionHandlerService import OptionsHandler
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
-from warframeAlert.utils.commonUtils import print_traceback, remove_widget
-from warframeAlert.utils.gameTranslationUtils import get_item_names
+from warframeAlert.utils.commonUtils import print_traceback
+from warframeAlert.utils.gameTranslationUtils import get_item_names, get_market_category_name
 from warframeAlert.utils.logUtils import LogHandler
 
 
@@ -45,6 +45,7 @@ class SalesWidgetTab():
 
     def __init__(self) -> None:
         self.alerts = {'FlashSales': {section: [] for section in SALE_SECTIONS}, 'InGameMarket': []}
+        self.in_game_market_data = None
 
         self.SalesWidget = QtWidgets.QWidget()
         self.salesTabber = QtWidgets.QTabWidget()
@@ -61,6 +62,7 @@ class SalesWidgetTab():
 
         self.InGameMarketWidget = QtWidgets.QWidget()
         self.gridInGameItems = QtWidgets.QGridLayout(self.InGameMarketWidget)
+        self.gridInGameItems.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
         self.salesTabber.addTab(create_scroll_area(self.InGameMarketWidget),
                                 translate("salesWidgetTab", "inGameItems"))
 
@@ -140,7 +142,7 @@ class SalesWidgetTab():
     def reset_sales(self) -> None:
         self.show_sales({section: [] for section in SALE_SECTIONS})
 
-    def update_in_game_market(self, data: InGameMarket):
+    def update_in_game_market(self, data: InGameMarket) -> None:
         if (OptionsHandler.get_option("Tab/Market") == 1):
             try:
                 self.parse_in_game_market(data)
@@ -148,45 +150,38 @@ class SalesWidgetTab():
                 LogHandler.err(translate("salesWidgetTab", "inGameMarketError") + ": " + str(er))
                 print_traceback(translate("salesWidgetTab", "inGameMarketError") + ": " + str(er))
                 self.reset_in_game_market()
-                return
         else:
             self.reset_in_game_market()
 
-
     def parse_in_game_market(self, data: InGameMarket) -> None:
+        categories = data.get("LandingPage", {}).get("Categories", [])
+        if (categories == self.in_game_market_data):
+            return
         self.reset_in_game_market()
-        n_in_game_market = len(self.alerts['InGameMarket'])
-        for sales in data:
-            if ("LandingPage" in sales):
-                landing_page: InGameMarketLandingPage = InGameMarket["LandingPage"]
-                if ("Categories" in landing_page):
-                    for category in landing_page["Categories"]:
-                        category_name = category["CategoryName"]
-                        name = category["Name"]
-                        icon = category["Icon"]
-                        add_to_menu = category["AddToMenu"] if ("AddToMenu" in category) else False
-                        items = category["Items"]
-
-                        temp = InGameMarketBox()
-                        temp.set_in_game_data(category_name, name, icon, add_to_menu, items)
-                        self.alerts['InGameMarket'].add(temp)
-
-        self.add_in_game_market(n_in_game_market)
-
-    def add_in_game_market(self, n_in_game_market: int) -> None:
-        for i in range(n_in_game_market, len(self.alerts['InGameMarket'])):
-            if (not self.alerts['InGameMarket'][i].is_expired()):
-                self.gridInGameItems.addLayout(self.alerts['InGameMarket'][i].MerBox,
-                                                 self.gridInGameItems.count(), 0)
-
+        valid = []
+        for category in categories:
+            try:
+                items = list(category.get("Items", []))
+                if (not all(isinstance(item, str) for item in items)):
+                    raise TypeError("Items")
+                if (len(items) > 0):
+                    valid.append((category, items))
+            except Exception as er:
+                LogHandler.err(translate("salesWidgetTab", "inGameMarketError") + ": " + repr(er))
+        names = get_item_names(sorted({item for _, items in valid for item in items}))
+        for category, items in valid:
+            category_name = category.get("CategoryName", "")
+            box = InGameMarketBox()
+            box.set_in_game_data(category_name, get_market_category_name(category_name, category.get("Name", "")),
+                                 category.get("Icon", ""), category.get("AddToMenu", False),
+                                 [names[item] for item in items])
+            self.gridInGameItems.addWidget(box.MarketFrame, len(self.alerts['InGameMarket']), 0)
+            self.alerts['InGameMarket'].append(box)
+        self.in_game_market_data = categories
 
     def reset_in_game_market(self) -> None:
-        cancelled = []
-        for i in range(0, len(self.alerts['InGameMarket'])):
-            cancelled.append(i)
-        i = len(cancelled)
-        while i > 0:
-            self.alerts['InGameMarket'][cancelled[i - 1]].hide()
-            remove_widget(self.alerts['InGameMarket'][cancelled[i - 1]].MerBox)
-            del self.alerts['InGameMarket'][cancelled[i - 1]]
-            i -= 1
+        for box in self.alerts['InGameMarket']:
+            self.gridInGameItems.removeWidget(box.MarketFrame)
+            box.remove()
+        self.alerts['InGameMarket'] = []
+        self.in_game_market_data = None

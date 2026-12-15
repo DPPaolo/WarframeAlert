@@ -1160,4 +1160,18 @@ ITEM_NAME_IT = {
     "/Lotus/StoreItems/Types/Items/SongItems/VeilbreakerLoginSongItem": "Musica Veilbreaker",
     "/Lotus/StoreItems/Types/Items/SongItems/CorpusLichLoginSongItem": "Musica Sorelle di Parvos"
 
-}
+}
+
+
+IN_GAME_MARKET_CATEGORY = {
+    "NEW_PLAYER": {"it": "Nuovi Giocatori", "en": "New Players"},
+    "NEW": {"it": "Novità", "en": "New"},
+    "POPULAR": {"it": "Popolari", "en": "Popular"},
+    "SEASONAL": {"it": "Stagionali", "en": "Seasonal"},
+    "COMMUNITY": {"it": "Community", "en": "Community"},
+    "SALE": {"it": "Saldi", "en": "Sale"},
+    "TENNOGEN": {"it": "TennoGen", "en": "TennoGen"},
+    "HEIRLOOM": {"it": "Heirloom", "en": "Heirloom"},
+    "WISH_LIST": {"it": "Lista dei Desideri", "en": "Wishlist"},
+    "PREMIUM_BUNDLES": {"it": "Pacchetti Premium", "en": "Premium Bundles"},
+}

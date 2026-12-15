@@ -1190,6 +1190,10 @@
         <source>unknown1999DayDialog</source>
         <translation>Nome Dialogo 1999 sconosciuto</translation>
     </message>
+    <message>
+        <source>unknownMarketCategory</source>
+        <translation>Categoria del Mercato non Trovata</translation>
+    </message>
 </context>
 <context>
     <name>generalWidget</name>
@@ -2371,6 +2375,14 @@
         <source>hiddenItems</source>
         <translation>Nascosti</translation>
     </message>
+    <message>
+        <source>inGameItems</source>
+        <translation>Mercato di Gioco</translation>
+    </message>
+    <message>
+        <source>inGameMarketError</source>
+        <translation>Errore nel mercato di gioco</translation>
+    </message>
 </context>
 <context>
     <name>scoreEvent</name>
@@ -3238,6 +3250,25 @@
     <message>
         <source>nextSculptures</source>
         <translation>Prossime settimane</translation>
+    </message>
+</context>
+<context>
+    <name>inGameMarketBox</name>
+    <message>
+        <source>items</source>
+        <translation>oggetti</translation>
+    </message>
+    <message>
+        <source>internalName</source>
+        <translation>Nome interno</translation>
+    </message>
+    <message>
+        <source>icon</source>
+        <translation>Icona</translation>
+    </message>
+    <message>
+        <source>addToMenu</source>
+        <translation>Nel menu</translation>
     </message>
 </context>
 </TS>

@@ -462,6 +462,23 @@ def get_pvp_alt_desc(name: str) -> str:
         return get_last_item_with_backslash(name)
 
 
+UNKNOWN_MARKET_CATEGORIES_REPORTED: set[str] = set()
+
+
+def get_market_category_name(category_name: str, language_key: str) -> str:
+    if (category_name in warframeData.IN_GAME_MARKET_CATEGORY):
+        category = warframeData.IN_GAME_MARKET_CATEGORY[category_name]
+        return category.get(OptionsHandler.get_option("Language", str), category["it"])
+    key = category_name + "|" + language_key
+    if (key not in UNKNOWN_MARKET_CATEGORIES_REPORTED):
+        UNKNOWN_MARKET_CATEGORIES_REPORTED.add(key)
+        print(translate("gameTranslation", "unknownMarketCategory") + ": " + category_name + " " + language_key)
+        LogHandler.err(translate("gameTranslation", "unknownMarketCategory") + ": " + category_name + " " + language_key)
+    if (language_key != ""):
+        return get_item_name_en(language_key)
+    return category_name if category_name != "" else "N/D"
+
+
 def get_ayatan_sculpture(now: int) -> str:
     weeks = (timeUtils.get_weekly_reset_start(now) - AYATAN_ANCHOR_START) // timeUtils.WEEK_SECONDS
     sculpture = AYATAN_ROTATION[(AYATAN_ANCHOR_INDEX + weeks) % len(AYATAN_ROTATION)]
