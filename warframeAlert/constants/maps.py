@@ -706,7 +706,6 @@ NODE_NAME_IT = {
     "/Lotus/Types/Keys/SortieBossKeyPhorid": ("???", "Mercurio"),
     "/Lotus/Types/Keys/SyndicateCacheHuntBaseKeyItem_Key": ("Zona Abissale", "Cerere"),
 
-
     "FornaxCasinoHub": ("Sala Ultima Fioritura", "Fornax"),
     "FornaxDocksHub": ("Collettore 90-BF", "Fornax"),
     "FornaxJunkyardHub": ("Ruggiardino Antico", "Fornax"),

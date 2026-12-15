@@ -459,7 +459,17 @@ WEEKLY_MISSION_DESC = {
     "CLEM": {
         "it": ("Aiuta Clem", "EarthHUB", "Clone Clem (Schema)"),
         "en": ("Help Clem", "EarthHUB", "Clem Clone Blueprint")
+    },
+    "AMIR": {
+        "it": ("Oops! All Eximus!", "1999Hub", "Spettro Surge Eximus (Schema)"),
+        "en": ("Oops! All Eximus!", "1999Hub", "Surge Eximus Specter Blueprint"),
     }
+}
+
+WEEKLY_MISSION_REQUIREMENT = {
+    "AMIR": {"it": "Fables & Frontiers", "en": "Fables & Frontiers"},
+    "MAROO": {"it": "Sblocca il Bazaar di Maroo", "en": "Unlock Maroo's Bazaar"},
+    "CLEM": {"it": "A Man of Few Words", "en": "A Man of Few Words"},
 }
 
 AYATAN_ROTATION = [
