@@ -111,6 +111,26 @@ def get_deal_item_name(name: str) -> str:
     return get_item_name_en(name)
 
 
+def get_item_names(names: list) -> dict:
+    try:
+        with open("data" + get_separator() + "Language.json", encoding="utf-8") as fp:
+            language = json.load(fp)
+    except (OSError, ValueError):
+        LogHandler.err(translate("gameTranslation", "errorFileLanguage"))
+        language = {}
+
+    italian = OptionsHandler.get_option("Language", str) == "it"
+    result = {}
+    for name in names:
+        if (italian and name in warframeData.ITEM_NAME_IT):
+            result[name] = warframeData.ITEM_NAME_IT[name]
+        elif (name.lower() in language):
+            result[name] = language[name.lower()]['value'].replace("\n", "")
+        else:
+            result[name] = get_last_item_with_backslash(name)
+    return result
+
+
 def get_item_name_en(name: str) -> str:
     translation_path = "data" + get_separator() + "Language.json"
     try:

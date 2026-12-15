@@ -1,8 +1,9 @@
 # coding=utf-8
-from PyQt6 import QtWidgets, QtGui
+from PyQt6 import QtWidgets, QtGui, QtCore
 
 from warframeAlert.components.common.CommonLabelWithImage import CommonLabelWithImage
 from warframeAlert.components.common.Countdown import Countdown
+from warframeAlert.constants.warframeTypes import FlashSale
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
 from warframeAlert.utils.commonUtils import bool_to_yes_no
@@ -11,8 +12,8 @@ from warframeAlert.utils.fileUtils import get_separator
 
 class SalesBox():
 
-    def __init__(self, index: int) -> None:
-        self.index = index
+    def __init__(self) -> None:
+        self.data = None
         self.SaleName = QtWidgets.QLabel("N/D")
         platinum_image = "assets" + get_separator() + "icon" + get_separator() + "platinum.png"
         self.SalePricePlatinum = CommonLabelWithImage(platinum_image, "N/D")
@@ -20,34 +21,33 @@ class SalesBox():
         self.SalePriceCredit = CommonLabelWithImage(credit_image, "N/D")
         self.SaleDiscount = QtWidgets.QLabel(translate("salesBox", "discount") + ": N/D")
         self.SaleTime = Countdown(translate("salesBox", "end"))
-        self.SaleIsShow = QtWidgets.QLabel(translate("salesBox", "isShow") + ": N/D")
 
         self.Font = QtGui.QFont()
         self.Font.setBold(True)
         self.SaleName.setFont(self.Font)
+        self.SaleName.setWordWrap(True)
+        self.SaleName.setTextFormat(QtCore.Qt.TextFormat.PlainText)
         self.SaleDiscount.setFont(self.Font)
 
-        self.MerBox = QtWidgets.QVBoxLayout()
+        self.SalesFrame = QtWidgets.QFrame()
+        self.SalesFrame.setObjectName("saleCard")
+        self.SalesFrame.setStyleSheet("QFrame#saleCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
+        self.MerBox = QtWidgets.QVBoxLayout(self.SalesFrame)
 
-        self.SalesBox1 = QtWidgets.QHBoxLayout()
         self.SalesBox2 = QtWidgets.QHBoxLayout()
-
-        self.SalesBox1.addWidget(self.SaleName)
-        self.SalesBox1.addWidget(self.SaleTime.TimeLab)
-        self.SalesBox1.addWidget(self.SaleIsShow)
-
         self.SalesBox2.addLayout(self.SalePricePlatinum.LabelWithImage)
         self.SalesBox2.addLayout(self.SalePriceCredit.LabelWithImage)
+        self.SalesBox2.addStretch(1)
         self.SalesBox2.addWidget(self.SaleDiscount)
 
-        self.MerBox.addLayout(self.SalesBox1)
+        self.MerBox.addWidget(self.SaleName)
         self.MerBox.addLayout(self.SalesBox2)
+        self.MerBox.addWidget(self.SaleTime.TimeLab)
 
         self.SaleTime.TimeOut.connect(self.hide)
 
-    def set_sales_data(self, name: str, credit: int, plat: int, discount: int, end: int, is_show: bool) -> None:
+    def set_sales_data(self, name: str, credit: int, plat: int, discount: int, end: int) -> None:
         self.SaleName.setText(name)
-        self.SaleIsShow.setText(translate("salesBox", "isShow") + ": " + bool_to_yes_no(is_show))
         self.SaleDiscount.setText(translate("salesBox", "discount") + ": " + str(discount) + "%")
         if (discount == 0):
             self.hide_discount()
@@ -64,17 +64,20 @@ class SalesBox():
         else:
             self.SalePricePlatinum.hide()
 
-    def set_other_sales_data(self, bogobuy: int, bogoget: int, featured: bool, popular: bool,
-                             init: str, show_with_recommended: bool, is_supporter_pack: bool) -> None:
+    def set_other_sales_data(self, sales: FlashSale, init: str) -> None:
         self.SaleTime.set_tooltip(translate("salesBox", "start") + ": " + init)
-        name_tooltip = translate("salesBox", "bogobuy") + ": " + str(bogobuy) + "\n"
-        name_tooltip += translate("salesBox", "bogoget") + ": " + str(bogoget)
-        self.SaleName.setToolTip(name_tooltip)
-        is_show_tooltip = translate("salesBox", "featured") + ": " + bool_to_yes_no(featured) + "\n"
-        is_show_tooltip += translate("salesBox", "popular") + ": " + bool_to_yes_no(popular) + "\n"
-        is_show_tooltip += translate("salesBox", "showWithRecommended") + ": " + bool_to_yes_no(show_with_recommended)
-        is_show_tooltip += " " + translate("salesBox", "isSupporterPack") + ": " + bool_to_yes_no(is_supporter_pack)
-        self.SaleIsShow.setToolTip(is_show_tooltip)
+        lines = []
+        for field, label in (('Featured', "featured"), ('Popular', "popular"),
+                             ('ShowWithRecommended', "showWithRecommended"), ('SupporterPack', "isSupporterPack")):
+            if (field in sales):
+                lines.append(translate("salesBox", label) + ": " + bool_to_yes_no(sales[field]))
+        for field, label in (('BogoBuy', "bogobuy"), ('BogoGet', "bogoget")):
+            if (field in sales):
+                lines.append(translate("salesBox", label) + ": " + str(sales[field]))
+        for experiment in sales.get('ExperimentFeatured', []):
+            lines.append(translate("salesBox", "experimentFeatured") + ": " + str(experiment.get('ExperimentGroup'))
+                         + " (" + str(experiment.get('FeaturedIndex')) + ")")
+        self.SalesFrame.setToolTip("\n".join(lines))
 
     def get_item_name(self) -> str:
         return self.SaleName.text()
@@ -85,7 +88,13 @@ class SalesBox():
     def hide_discount(self) -> None:
         self.SaleDiscount.hide()
 
+    def remove(self) -> None:
+        self.SaleTime.stop_timer()
+        self.SalesFrame.hide()
+        self.SalesFrame.setParent(None)
+
     def hide(self) -> None:
+        self.SalesFrame.hide()
         self.SaleName.hide()
         self.SalePriceCredit.hide()
         self.SalePricePlatinum.hide()

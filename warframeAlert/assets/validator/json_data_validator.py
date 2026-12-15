@@ -782,10 +782,8 @@ flash_sales_schema = {
                 "DailySaleGenerated": {"type": "boolean"},
                 "ShowWithRecommended": {"type": "boolean"},
                 "Featured": {"type": "boolean"},
-                "VoidEclipse": {"type": "boolean"},
                 "Popular": {"type": "boolean"},
                 "TypeName": {"type": "string"},
-                "UrlOverride": {"type": "string"},
             },
             "required": ["StartDate", "EndDate", "TypeName"],
         }

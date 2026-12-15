@@ -215,13 +215,11 @@ class FlashSale(TypedDict, total=False):
     ShowInMarket: bool
     HideFromMarket: bool
     ShowWithRecommended: bool
-    VoidEclipse: bool
     SupporterPack: bool
     DailySaleGenerated: bool
     Featured: bool
     Popular: bool
     TypeName: str
-    UrlOverride: str
 
 
 FlashSales = List[FlashSale]

@@ -100,7 +100,6 @@ class TabService(QtCore.QObject):
 
         self.event_tab.update_tab()
         self.invasion_tab.update_tab()
-        self.sales_tab.update_tab()
         self.other_tab.update_tab()
         self.pvp_tab.update_tab()
 

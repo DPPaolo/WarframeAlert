@@ -2309,11 +2309,6 @@
         <translation>Expiry in</translation>
     </message>
     <message>
-        <location filename="../components/common/SalesBox.py" line="50"/>
-        <source>isShow</source>
-        <translation>Visible</translation>
-    </message>
-    <message>
         <location filename="../components/common/SalesBox.py" line="70"/>
         <source>bogobuy</source>
         <translation>Bogobuy</translation>
@@ -2348,6 +2343,11 @@
         <source>isSupporterPack</source>
         <translation>Supporter Pack</translation>
     </message>
+    <message>
+        <location filename="../components/common/SalesBox.py" line="1"/>
+        <source>experimentFeatured</source>
+        <translation>Featured experiment</translation>
+    </message>
 </context>
 <context>
     <name>salesWidgetTab</name>
@@ -2365,6 +2365,16 @@
         <location filename="../components/tab/SalesWidgetTab.py" line="70"/>
         <source>salesError</source>
         <translation>Error in the parsing of sales</translation>
+    </message>
+    <message>
+        <location filename="../components/tab/SalesWidgetTab.py" line="1"/>
+        <source>dailyItems</source>
+        <translation>Daily Deals</translation>
+    </message>
+    <message>
+        <location filename="../components/tab/SalesWidgetTab.py" line="1"/>
+        <source>hiddenItems</source>
+        <translation>Hidden</translation>
     </message>
 </context>
 <context>
@@ -2815,7 +2825,7 @@
     <message>
         <location filename="../services/tabService.py" line="66"/>
         <source>sales</source>
-        <translation>Sales</translation>
+        <translation>Market</translation>
     </message>
     <message>
         <location filename="../services/tabService.py" line="67"/>
