@@ -4,7 +4,6 @@ from typing import List
 from PyQt6 import QtWidgets, QtCore
 
 from warframeAlert.components.common.CommonImages import CommonImages
-from warframeAlert.components.common.EmptySpace import EmptySpace
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils.commonUtils import get_last_item_with_backslash
 from warframeAlert.utils.fileUtils import get_separator
@@ -16,6 +15,9 @@ class Invasion():
 
     def __init__(self, invasion_id: str, chain_id: str) -> None:
         self.completed: bool = False
+        self.remaining: float = 100.0
+        self.count: int = 0
+        self.goal: int = 0
         self.image = None
         self.invasion_id = invasion_id
         self.invasion_chain_id = chain_id
@@ -71,7 +73,13 @@ class Invasion():
 
         self.InvasionBox.addLayout(self.InvasionBox5)
         self.InvasionBox.addLayout(self.InvasionBox6)
-        self.InvasionBox.addLayout(EmptySpace().SpaceBox)
+        self.InvasionBox.setContentsMargins(8, 6, 8, 6)
+
+        self.InvasionFrame = QtWidgets.QFrame()
+        self.InvasionFrame.setObjectName("invasionFrame")
+        self.InvasionFrame.setStyleSheet("QFrame#invasionFrame { border: 1px solid #6b6b6b; border-radius: 6px; }")
+        self.InvasionFrame.setSizePolicy(QtWidgets.QSizePolicy.Policy.Preferred, QtWidgets.QSizePolicy.Policy.Maximum)
+        self.InvasionFrame.setLayout(self.InvasionBox)
 
     def set_completed(self, completed: bool) -> None:
         self.completed = completed
@@ -116,20 +124,27 @@ class Invasion():
         self.set_invasion_image(attacker_reward, defender_reward, attacker_reward_item, defender_reward_item)
 
     def set_invasion_perc(self, perc: List[int]) -> None:
-        self.InvPer.reset()
-        self.InvPer.setMaximum(perc[1])
-        if (perc[2] == 1):
-            value = perc[1] + perc[0]
+        count, goal, versus_infested = perc
+        if (goal <= 0):
+            percentage = 0.0
+        elif (versus_infested == 1):
+            percentage = (goal + count) * 100 / goal
         else:
-            value = perc[1] / 2 + perc[0] / 2
-        if (value > perc[1] * 2 or value < 0):
-            value = 0
-        percentage = value * 100 / perc[1]
-        if (percentage >= 100):
-            self.InvPer.setValue(100)
-        else:
-            self.InvPer.setValue(int(value))
-        self.InvPer.setToolTip(str(percentage) + "%")
+            percentage = (goal + count) * 50 / goal
+        percentage = max(0.0, min(100.0, percentage))
+        self.InvPer.setMaximum(10000)
+        self.InvPer.setValue(int(percentage * 100))
+        self.InvPer.setToolTip("{:.2f}%".format(percentage))
+        self.count = count
+        self.goal = goal
+        self.remaining = 100.0 - percentage if versus_infested == 1 else min(percentage, 100.0 - percentage)
+        self.update_tooltip()
+
+    def update_tooltip(self) -> None:
+        lines = [translate("invasion", "progressPoints") + ": " + str(self.count) + " / " + str(self.goal)]
+        if (self.invasion_chain_id != ""):
+            lines.append(translate("invasion", "chainId") + ": " + self.invasion_chain_id)
+        self.InvDesc.setToolTip("\n".join(lines))
 
     def set_invasion_image(self, attacker_reward: str, defender_reward: str,
                            attacker_reward_item: str, defender_reward_item: str) -> None:
@@ -175,25 +190,16 @@ class Invasion():
             self.image = image_name
         self.InvDefenderImg.set_image_dimension(50, 50, QtCore.Qt.AspectRatioMode.KeepAspectRatio)
 
-    def hide(self) -> None:
-        self.InvDesc.hide()
-        self.InvStart.hide()
-        self.InvNode.hide()
-        self.InvAttacker.hide()
-        self.InvDefender.hide()
-        self.InvRewardAtt.hide()
-        self.InvRewardDef.hide()
-        self.InvSpace.hide()
-        self.InvVS.hide()
-        self.InvAttackerImg.hide()
-        self.InvDefenderImg.hide()
-        self.InvPer.hide()
+    def remove(self) -> None:
+        self.InvasionFrame.hide()
+        self.InvasionFrame.setParent(None)
 
 
 def get_invasion_color(faction: str) -> str:
     if (faction == "Grineer"):
-        return "QLabel { color : red; }"
+        return "QLabel { color : #ff6b57; }"
     elif (faction == "Corpus"):
-        return "QLabel { color : blue; }"
+        return "QLabel { color : #4da3ff; }"
     elif (faction == "Infested"):
-        return "QLabel { color : green; }"
+        return "QLabel { color : #5fd35f; }"
+    return ""

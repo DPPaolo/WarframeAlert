@@ -1504,6 +1504,14 @@
         <source>invasionInit</source>
         <translation>Apparsa il</translation>
     </message>
+    <message>
+        <source>progressPoints</source>
+        <translation>Punti</translation>
+    </message>
+    <message>
+        <source>chainId</source>
+        <translation>Catena</translation>
+    </message>
 </context>
 <context>
     <name>invasionNode</name>
@@ -1521,6 +1529,26 @@
         <location filename="../components/common/InvasionNode.py" line="17"/>
         <source>occupationTimer</source>
         <translation>Liberato tra</translation>
+    </message>
+    <message>
+        <source>occupationStart</source>
+        <translation>Inizio</translation>
+    </message>
+    <message>
+        <source>occupationEnemies</source>
+        <translation>Nemici</translation>
+    </message>
+    <message>
+        <source>occupationEncounters</source>
+        <translation>Incontri speciali</translation>
+    </message>
+    <message>
+        <source>occupationLevel</source>
+        <translation>Livello</translation>
+    </message>
+    <message>
+        <source>occupationHidden</source>
+        <translation>Nascosto</translation>
     </message>
 </context>
 <context>

@@ -1504,6 +1504,14 @@
         <source>invasionInit</source>
         <translation>Started on</translation>
     </message>
+    <message>
+        <source>progressPoints</source>
+        <translation>Points</translation>
+    </message>
+    <message>
+        <source>chainId</source>
+        <translation>Chain</translation>
+    </message>
 </context>
 <context>
     <name>invasionNode</name>
@@ -1521,6 +1529,26 @@
         <location filename="../components/common/InvasionNode.py" line="17"/>
         <source>occupationTimer</source>
         <translation>Free on</translation>
+    </message>
+    <message>
+        <source>occupationStart</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>occupationEnemies</source>
+        <translation>Enemies</translation>
+    </message>
+    <message>
+        <source>occupationEncounters</source>
+        <translation>Special encounters</translation>
+    </message>
+    <message>
+        <source>occupationLevel</source>
+        <translation>Level</translation>
+    </message>
+    <message>
+        <source>occupationHidden</source>
+        <translation>Hidden</translation>
     </message>
 </context>
 <context>
