@@ -170,7 +170,7 @@ ITEMS = {
     "AYATAN AYR SCULPTURE": "Scultura Ayatan Ayr",
     "AYATAN ORTA SCULPTURE": "Scultura Ayatan Orta",
     "AYATAN VAYA SCULPTURE": "Scultura Ayatan Vaya",
-    "AYATAN PIV SCULPTURE": "Scultura Ayatan Pic",
+    "AYATAN PIV SCULPTURE": "Scultura Ayatan Piv",
     "AYATAN ANASA SCULPTURE": "Scultura Ayatan Anasa",
     "AYATAN VALANA SCULPTURE": "Scultura Ayatan Valana",
     "AYATAN AMBER STAR": "Stella Ayatan Ambra",

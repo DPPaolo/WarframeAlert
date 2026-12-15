@@ -171,6 +171,7 @@ class TabService(QtCore.QObject):
         self.bounty_tab.update_bounties(json_data['SyndicateMissions'])
         self.other_tab.update_twitch_promo(json_data['TwitchPromos'])
         self.baro_tab.update_baro(json_data['VoidTraders'])
+        self.weekly_tab.update_other_weekly()
         version: int = json_data['Version']
         mobile_version: str = json_data['MobileVersion']
         world_seed: str = json_data['WorldSeed']

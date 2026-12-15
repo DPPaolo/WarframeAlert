@@ -155,7 +155,7 @@ class WeeklyWidgetTab():
             self.reset_other_weekly()
 
     def parse_other_weekly(self) -> None:
-        for mission_type in (WeeklyMissionType.MAROO, WeeklyMissionType.CLEM):
+        for mission_type in (WeeklyMissionType.MAROO, WeeklyMissionType.CLEM, WeeklyMissionType.AMIR):
             if (mission_type not in self.other_missions):
                 mission = WeeklyMission(mission_type)
                 self.gridOther.addWidget(mission.MissionFrame, len(self.other_missions), 0)

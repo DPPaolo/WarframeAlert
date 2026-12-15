@@ -3231,5 +3231,13 @@
         <source>otherWeeklyError</source>
         <translation>Errore nelle missioni settimanali</translation>
     </message>
+    <message>
+        <source>requirement</source>
+        <translation>Requisito</translation>
+    </message>
+    <message>
+        <source>nextSculptures</source>
+        <translation>Prossime settimane</translation>
+    </message>
 </context>
 </TS>

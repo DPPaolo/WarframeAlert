@@ -8,7 +8,7 @@ from warframeAlert.constants.alerts import ALERT_ENEMY, ALERT_INFO, ALERT_WEAPON
 from warframeAlert.constants.events import ACCOLYTE_NAME, TASK_TYPE, UPGRADE_TYPE
 from warframeAlert.constants.maps import NODE_NAME_IT, FACTION, REGION_MAP, MISSION_TYPE
 from warframeAlert.constants.other_missions import SIMARIS_TARGET, SEASON_CHALLENGE, SORTIE_BOSS, SORTIE_MODIFIER, \
-    INVASION_LOCTAG, WEEKLY_MISSION_DESC, AYATAN_ROTATION, AYATAN_ANCHOR_START, AYATAN_ANCHOR_INDEX, SEASON_1999, SEASON_1999_TYPE, SEASON_1999_TODO, SEASON_1999_UPGRADE, \
+    INVASION_LOCTAG, WEEKLY_MISSION_DESC, WEEKLY_MISSION_REQUIREMENT, AYATAN_ROTATION, AYATAN_ANCHOR_START, AYATAN_ANCHOR_INDEX, SEASON_1999, SEASON_1999_TYPE, SEASON_1999_TODO, SEASON_1999_UPGRADE, \
     SEASON_1999_DIALOG_BIRTHDAY
 from warframeAlert.constants.pvp import PVP_MISSION_TYPE, PVP_CHALLENGE_TYPE, PVP_CHALLENGE_DESC, PVP_ALT_DESC
 from warframeAlert.constants.syndicates import SYNDICATE_NAME, BOUNTY_JOB_NAME, BOUNTY_JOB_DESC, BOUNTY_STAGE, \
@@ -466,6 +466,19 @@ def get_ayatan_sculpture(now: int) -> str:
     weeks = (timeUtils.get_weekly_reset_start(now) - AYATAN_ANCHOR_START) // timeUtils.WEEK_SECONDS
     sculpture = AYATAN_ROTATION[(AYATAN_ANCHOR_INDEX + weeks) % len(AYATAN_ROTATION)]
     return sculpture.get(OptionsHandler.get_option("Language", str), sculpture["it"])
+
+
+def get_ayatan_schedule(now: int, weeks: int) -> list[tuple[int, str]]:
+    first = timeUtils.get_next_weekly_reset(now)
+    return [(first + week * timeUtils.WEEK_SECONDS, get_ayatan_sculpture(first + week * timeUtils.WEEK_SECONDS))
+            for week in range(weeks)]
+
+
+def get_weekly_mission_requirement(mission_type: str) -> str:
+    if (mission_type in WEEKLY_MISSION_REQUIREMENT):
+        requirement = WEEKLY_MISSION_REQUIREMENT[mission_type]
+        return requirement.get(OptionsHandler.get_option("Language", str), requirement["it"])
+    return ""
 
 
 def get_weekly_mission_desc(mission_type: str) -> Tuple[str, str, str]:

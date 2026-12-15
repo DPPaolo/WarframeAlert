@@ -51,6 +51,18 @@ def get_alert_time(timer: int | str) -> str:
         return date + str(sec) + "s"
 
 
+WEEK_SECONDS = 604800
+FIRST_MONDAY = 345600
+
+
+def get_weekly_reset_start(now: int) -> int:
+    return FIRST_MONDAY + (now - FIRST_MONDAY) // WEEK_SECONDS * WEEK_SECONDS
+
+
+def get_next_weekly_reset(now: int) -> int:
+    return get_weekly_reset_start(now) + WEEK_SECONDS
+
+
 def get_local_time() -> str:
     return str(time.mktime(time.localtime()))[0:-2]
 
