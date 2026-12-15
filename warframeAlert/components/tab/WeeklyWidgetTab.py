@@ -26,6 +26,7 @@ class WeeklyWidgetTab():
         self.arcon_box = SortieBox(True)
         self.circuit_box = CircuitBox()
         self.circuit_schedule = []
+        self.other_missions: dict[WeeklyMissionType, WeeklyMission] = {}
         self.circuit_box.CircuitTime.TimeOut.connect(self.refresh_circuit)
         self.calendar_box = CalendarSeasonBox()
 
@@ -75,7 +76,6 @@ class WeeklyWidgetTab():
     def update_lite_sortie(self, data: LiteSorties) -> None:
         if (OptionsHandler.get_option("Tab/Weekly") == 1):
             try:
-                self.parse_other_weekly()
                 self.parse_lite_sortie(data)
             except Exception as er:
                 LogHandler.err(translate("weeklyWidget", "archonError") + ": " + str(er))
@@ -127,32 +127,47 @@ class WeeklyWidgetTab():
             self.calendar_box.calendar_not_available()
 
     def parse_calendar_season(self, data: CalendarSeasons) -> None:
-        if (data):
-            self.calendar_box.reset_calendar_days()
-            for calendar_season in data:
-                init = calendar_season['Activation']['$date']['$numberLong']
-                end = calendar_season['Expiry']['$date']['$numberLong']
-                season = calendar_season['Season']
-                year_iteration = calendar_season['YearIteration']
-                version = calendar_season['Version']
-                upgrade_requirements = calendar_season['UpgradeAvaliabilityRequirements']
-                days = calendar_season["Days"]
-                self.calendar_box.set_data(init, end[:10], season, year_iteration, version, upgrade_requirements)
-                for day in days:
-                    day_number = day['day']
-                    events = day['events']
-                    if (len(events) > 0):
-                        self.calendar_box.add_calendar_day(day_number, events)
+        now = int(timeUtils.get_local_time())
+        current = []
+        for calendar_season in data or []:
+            try:
+                start = int(calendar_season['Activation']['$date']['$numberLong'][:10])
+                end = int(calendar_season['Expiry']['$date']['$numberLong'][:10])
+            except (KeyError, ValueError, TypeError) as er:
+                LogHandler.err(translate("weeklyWidget", "calendarSeasonError") + ": " + repr(er))
+                continue
+            if (end > now):
+                current.append((start, calendar_season))
+
+        if (current):
+            self.calendar_box.set_season(min(current, key=lambda item: item[0])[1])
         else:
             self.calendar_box.calendar_not_available()
 
-    def parse_other_weekly(self) -> None:
-        if (self.gridOther.count() == 0):
-            maroo_mission = WeeklyMission(WeeklyMissionType.MAROO)
-            clem_mission = WeeklyMission(WeeklyMissionType.CLEM)
+    def update_other_weekly(self) -> None:
+        if (OptionsHandler.get_option("Tab/Weekly") == 1):
+            try:
+                self.parse_other_weekly()
+            except Exception as er:
+                LogHandler.err(translate("weeklyWidget", "otherWeeklyError") + ": " + str(er))
+                print_traceback(translate("weeklyWidget", "otherWeeklyError") + ": " + str(er))
+        else:
+            self.reset_other_weekly()
 
-            self.gridOther.addLayout(maroo_mission.MissionBox, self.gridOther.count(), 0)
-            self.gridOther.addLayout(clem_mission.MissionBox, self.gridOther.count(), 0)
+    def parse_other_weekly(self) -> None:
+        for mission_type in (WeeklyMissionType.MAROO, WeeklyMissionType.CLEM):
+            if (mission_type not in self.other_missions):
+                mission = WeeklyMission(mission_type)
+                self.gridOther.addWidget(mission.MissionFrame, len(self.other_missions), 0)
+                self.other_missions[mission_type] = mission
+        for mission in self.other_missions.values():
+            mission.refresh()
+
+    def reset_other_weekly(self) -> None:
+        for mission in self.other_missions.values():
+            self.gridOther.removeWidget(mission.MissionFrame)
+            mission.remove()
+        self.other_missions = {}
 
     def update_endless_xp_choices(self, data: List[EndlessXpScheduleData]):
         if (OptionsHandler.get_option("Tab/Weekly") == 1):

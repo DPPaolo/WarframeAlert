@@ -353,11 +353,6 @@
         <translation>Expiry at</translation>
     </message>
     <message>
-        <location filename="../components/common/CalendarSeasonBox.py" line="51"/>
-        <source>days</source>
-        <translation>Days</translation>
-    </message>
-    <message>
         <location filename="../components/common/CalendarSeasonBox.py" line="58"/>
         <source>start</source>
         <translation>Started at</translation>
@@ -3223,6 +3218,18 @@
         <location filename="../components/tab/WeeklyWidgetTab.py" line="121"/>
         <source>calendarSeasonError</source>
         <translation>Errors on 1999 seasons</translation>
+    </message>
+    <message>
+        <source>resetIn</source>
+        <translation>Resets in</translation>
+    </message>
+    <message>
+        <source>resetAt</source>
+        <translation>Resets on</translation>
+    </message>
+    <message>
+        <source>otherWeeklyError</source>
+        <translation>Error in the weekly missions</translation>
     </message>
 </context>
 </TS>

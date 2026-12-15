@@ -337,10 +337,13 @@ ITEM_NAME_IT = {
     "/Lotus/StoreItems/Types/BoosterPacks/PremiumRareArtifactPack": "Pacchetto Mod Drago",
     "/Lotus/StoreItems/Types/StoreItems/SlotItems/TwoSentinelSlotItem": "2 Slot Sentinelle",
     "/Lotus/StoreItems/Upgrades/Mods/Randomized/RawPistolRandomMod": "Riven Mod Pistola",
-    "/Lotus/Types/Gameplay/NarmerSorties/ArchonCrystalBoreal": "Archon Shard Azzurro",
-    "/Lotus/Types/Gameplay/NarmerSorties/ArchonCrystalAmar": "Archon Shard Cremisi",
-    "/Lotus/Types/Gameplay/NarmerSorties/ArchonCrystalNira": "Archon Shard Ambra",
+    "/Lotus/StoreItems/Types/Gameplay/NarmerSorties/ArchonCrystalBoreal": "Frammento Archon Azzurro",
+    "/Lotus/StoreItems/Types/Gameplay/NarmerSorties/ArchonCrystalAmar": " Frammento Archon Cremisi",
+    "/Lotus/StoreItems/Types/Gameplay/NarmerSorties/ArchonCrystalNira": " Frammento Archon Ambra",
     "/Lotus/StoreItems/Types/BoosterPacks/BaroTreasureBox": "Surplus del Void",
+    "/Lotus/StoreItems/Types/BoosterPacks/CalendarArtifactPack": "Potenziamenti Arcane",
+    "/Lotus/StoreItems/Types/BoosterPacks/CalendarMajorArtifactPack": "Potenziamenti Arcane: Pacchetto Doppio",
+    "/Lotus/StoreItems/Upgrades/Mods/FusionBundles/CircuitSilverSteelPathFusionBundle" : "6000 Endo",
 
 
     # Consumables

@@ -453,14 +453,25 @@ SEASON_CHALLENGE = {
 
 WEEKLY_MISSION_DESC = {
     "MAROO": {
-        "it": ("Caccia Al Tesoro Ayatan", "TradeHUB1", "Statua Ayatan casuale"),
-        "en": ("Ayatan Treasure Hunt", "TradeHUB1", "Random Ayatan Statue"),
+        "it": ("Caccia Al Tesoro Ayatan", "TradeHUB1", ""),
+        "en": ("Ayatan Treasure Hunt", "TradeHUB1", ""),
     },
     "CLEM": {
         "it": ("Aiuta Clem", "EarthHUB", "Clone Clem (Schema)"),
         "en": ("Help Clem", "EarthHUB", "Clem Clone Blueprint")
     }
 }
+
+AYATAN_ROTATION = [
+    {"it": "Scultura Ayatan Sah", "en": "Ayatan Sah Sculpture"},
+    {"it": "Scultura Ayatan Ayr", "en": "Ayatan Ayr Sculpture"},
+    {"it": "Scultura Ayatan Orta", "en": "Ayatan Orta Sculpture"},
+    {"it": "Scultura Ayatan Vaya", "en": "Ayatan Vaya Sculpture"},
+    {"it": "Scultura Ayatan Piv", "en": "Ayatan Piv Sculpture"},
+    {"it": "Scultura Ayatan Valana", "en": "Ayatan Valana Sculpture"},
+]
+AYATAN_ANCHOR_START = 1797206400
+AYATAN_ANCHOR_INDEX = 4
 
 SEASON_1999 = {
     "CST_WINTER": {"it": "Inverno", "en": "Winter"},
@@ -649,7 +660,7 @@ SEASON_1999_UPGRADE = {
         "it": "Gli effetti magnetici attirano anche i nemici entro 1m per carica",
         "en": "Magnetic Status Effects also pull in enemies within 1m per stack"},
     "/Lotus/Upgrades/Calendar/OrbsDuplicateOnPickup": {
-        "it": "Spara alle sfere salute per raccoglierle. Le sfere salute adesso hanno il 25% \ndi possibilità" +
+        "it": "Spara alle sfere salute per raccoglierle. Le sfere salute adesso hanno il 25% di possibilità " +
               "di duplicarsi quando vengono raccolte.",
         "en": "Shoot at health orb to pick up. The health orbs now have 25% probability of\nduplicating when picked up"},
     "/Lotus/Upgrades/Calendar/StatusChancePerAmmoSpent": {
@@ -672,7 +683,7 @@ SEASON_1999_UPGRADE = {
         "en": "Combo Multiplier increases the chance of enemies being susceptible to finishers\nafter a melee hit." +
               "5% per multiplier.\nMax 65% with Venka Prime"},
     "/Lotus/Upgrades/Calendar/GuidingMissilesChance": {
-        "it": "I colpi hanno il 1% d possibilità di sparare un proiettile a ricerca per ogni colpo andato " +
+        "it": "I colpi hanno il 1% di possibilità di sparare un proiettile a ricerca per ogni colpo andato " +
               "a segno. Sparare con le armi riduce la possibilità del 5%",
         "en": "Shots have a 1% chance to fire a homing projectile for each successful hit. " +
               "Firing weapons reduces the chance by 5%"},

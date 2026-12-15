@@ -353,11 +353,6 @@
         <translation>Scade tra</translation>
     </message>
     <message>
-        <location filename="../components/common/CalendarSeasonBox.py" line="51"/>
-        <source>days</source>
-        <translation>Giorni</translation>
-    </message>
-    <message>
         <location filename="../components/common/CalendarSeasonBox.py" line="58"/>
         <source>start</source>
         <translation>Iniziato il</translation>
@@ -3223,6 +3218,18 @@
         <location filename="../components/tab/WeeklyWidgetTab.py" line="121"/>
         <source>calendarSeasonError</source>
         <translation>Errore nelle stagioni del 1999</translation>
+    </message>
+    <message>
+        <source>resetIn</source>
+        <translation>Reset tra</translation>
+    </message>
+    <message>
+        <source>resetAt</source>
+        <translation>Reset il</translation>
+    </message>
+    <message>
+        <source>otherWeeklyError</source>
+        <translation>Errore nelle missioni settimanali</translation>
     </message>
 </context>
 </TS>

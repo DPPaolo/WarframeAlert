@@ -8,7 +8,7 @@ from warframeAlert.constants.alerts import ALERT_ENEMY, ALERT_INFO, ALERT_WEAPON
 from warframeAlert.constants.events import ACCOLYTE_NAME, TASK_TYPE, UPGRADE_TYPE
 from warframeAlert.constants.maps import NODE_NAME_IT, FACTION, REGION_MAP, MISSION_TYPE
 from warframeAlert.constants.other_missions import SIMARIS_TARGET, SEASON_CHALLENGE, SORTIE_BOSS, SORTIE_MODIFIER, \
-    INVASION_LOCTAG, WEEKLY_MISSION_DESC, SEASON_1999, SEASON_1999_TYPE, SEASON_1999_TODO, SEASON_1999_UPGRADE, \
+    INVASION_LOCTAG, WEEKLY_MISSION_DESC, AYATAN_ROTATION, AYATAN_ANCHOR_START, AYATAN_ANCHOR_INDEX, SEASON_1999, SEASON_1999_TYPE, SEASON_1999_TODO, SEASON_1999_UPGRADE, \
     SEASON_1999_DIALOG_BIRTHDAY
 from warframeAlert.constants.pvp import PVP_MISSION_TYPE, PVP_CHALLENGE_TYPE, PVP_CHALLENGE_DESC, PVP_ALT_DESC
 from warframeAlert.constants.syndicates import SYNDICATE_NAME, BOUNTY_JOB_NAME, BOUNTY_JOB_DESC, BOUNTY_STAGE, \
@@ -18,6 +18,7 @@ from warframeAlert.services.optionHandlerService import OptionsHandler
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils.commonUtils import get_last_item_with_backslash
 from warframeAlert.utils.fileUtils import get_separator
+from warframeAlert.utils import timeUtils
 from warframeAlert.utils.logUtils import LogHandler
 
 
@@ -111,6 +112,9 @@ def get_deal_item_name(name: str) -> str:
     return get_item_name_en(name)
 
 
+UNKNOWN_ITEM_NAMES_REPORTED: set[str] = set()
+
+
 def get_item_names(names: list) -> dict:
     try:
         with open("data" + get_separator() + "Language.json", encoding="utf-8") as fp:
@@ -126,7 +130,13 @@ def get_item_names(names: list) -> dict:
             result[name] = warframeData.ITEM_NAME_IT[name]
         elif (name.lower() in language):
             result[name] = language[name.lower()]['value'].replace("\n", "")
+        elif (name in warframeData.ITEM_NAME_IT):
+            result[name] = warframeData.ITEM_NAME_IT[name]
         else:
+            if (name not in UNKNOWN_ITEM_NAMES_REPORTED):
+                UNKNOWN_ITEM_NAMES_REPORTED.add(name)
+                print(translate("gameTranslation", "unknownItemName") + ": " + name)
+                LogHandler.err(translate("gameTranslation", "unknownItemName") + ": " + name)
             result[name] = get_last_item_with_backslash(name)
     return result
 
@@ -450,6 +460,12 @@ def get_pvp_alt_desc(name: str) -> str:
         print(translate("gameTranslation", "unknownPvPAlternativeDesc") + ": " + name)
         LogHandler.err(translate("gameTranslation", "unknownPvPAlternativeDesc") + ": " + name)
         return get_last_item_with_backslash(name)
+
+
+def get_ayatan_sculpture(now: int) -> str:
+    weeks = (timeUtils.get_weekly_reset_start(now) - AYATAN_ANCHOR_START) // timeUtils.WEEK_SECONDS
+    sculpture = AYATAN_ROTATION[(AYATAN_ANCHOR_INDEX + weeks) % len(AYATAN_ROTATION)]
+    return sculpture.get(OptionsHandler.get_option("Language", str), sculpture["it"])
 
 
 def get_weekly_mission_desc(mission_type: str) -> Tuple[str, str, str]:

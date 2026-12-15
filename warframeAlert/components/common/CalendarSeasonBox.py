@@ -5,11 +5,10 @@ from PyQt6 import QtGui, QtWidgets, QtCore
 
 from warframeAlert.components.common.CalendarDayBox import CalendarDayBox
 from warframeAlert.components.common.Countdown import Countdown
-from warframeAlert.constants.warframeTypes import CalendarSeasonDayEvent
+from warframeAlert.constants.warframeTypes import CalendarSeason
 from warframeAlert.services.translationService import translate
 from warframeAlert.utils import timeUtils
-from warframeAlert.utils.commonUtils import remove_widget
-from warframeAlert.utils.gameTranslationUtils import get_1999_season
+from warframeAlert.utils.gameTranslationUtils import get_1999_season, get_item_names
 
 
 class CalendarSeasonBox():
@@ -19,8 +18,10 @@ class CalendarSeasonBox():
         self.Font.setBold(True)
 
         self.alerts: dict[str, list[CalendarDayBox]] = {'CalendarsDays': []}
+        self.season = None
 
         self.SeasonEndTime = Countdown(translate("calendarSeasonBox", "end"))
+        self.SeasonEndTime.TimeOut.connect(self.calendar_not_available)
         self.SeasonLabel = QtWidgets.QLabel("N/D")
 
         self.SeasonYear = QtWidgets.QLabel("N/D")
@@ -39,6 +40,7 @@ class CalendarSeasonBox():
 
         self.CalendarDaysWidget = QtWidgets.QWidget()
         self.gridCalendarDays = QtWidgets.QGridLayout(self.CalendarDaysWidget)
+        self.gridCalendarDays.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
 
         self.CalendarDaysScrollBar = QtWidgets.QScrollArea()
         self.CalendarDaysScrollBar.setWidgetResizable(True)
@@ -47,13 +49,28 @@ class CalendarSeasonBox():
 
         self.CalendarDaysScrollBar.setWidget(self.CalendarDaysWidget)
 
-        self.daysTabber = QtWidgets.QTabWidget()
+        self.CalendarDaysScrollBar.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
-        self.daysTabber.insertTab(0, self.CalendarDaysScrollBar, translate("calendarSeasonBox", "days"))
+        self.CalendarGrid.addWidget(self.CalendarDaysScrollBar, 2, 0, 1, 4)
 
-        self.CalendarGrid.addWidget(self.daysTabber, 2, 0, 1, 4)
+    def set_season(self, season: CalendarSeason) -> None:
+        if (season == self.season):
+            return
+        self.season = season
+        self.set_data(season['Activation']['$date']['$numberLong'], season['Expiry']['$date']['$numberLong'][:10],
+                      season.get('Season', ""), season.get('YearIteration', 0), season.get('Version', 0),
+                      season.get('UpgradeAvaliabilityRequirements', []))
+        self.reset_calendar_days()
+        days = [day for day in season.get('Days', []) if len(day.get('events', [])) > 0]
+        rewards = [event['reward'] for day in days for event in day['events'] if 'reward' in event]
+        reward_names = get_item_names(rewards)
+        for day in sorted(days, key=lambda item: item['day']):
+            day_box = CalendarDayBox(day['day'])
+            day_box.set_events(day['events'], reward_names)
+            self.gridCalendarDays.addWidget(day_box.DayFrame, len(self.alerts['CalendarsDays']), 0)
+            self.alerts['CalendarsDays'].append(day_box)
 
-    def set_data(self, init: int, end: int, season: str,
+    def set_data(self, init: str, end: str, season: str,
                  year_iteration: int, version: int, requirements: List[str]) -> None:
         start = timeUtils.get_time(init)
         self.SeasonEndTime.set_tooltip(translate("calendarSeasonBox", "start") + ": " + start)
@@ -63,60 +80,20 @@ class CalendarSeasonBox():
         self.SeasonLabel.setText(translate("calendarSeasonBox", "season") + ": " + season)
         self.SeasonYear.setText(translate("calendarSeasonBox", "loop_number") + ": " + str(year_iteration))
         self.SeasonVersion.setText(translate("calendarSeasonBox", "version") + ": " + str(version))
-        req = ""
-        for requirement in requirements:
-            req += requirement + ","
-        self.SeasonRequirements.setText(translate("calendarSeasonBox", "requirements") + ": " + req[:-1])
-
+        self.SeasonRequirements.setText(translate("calendarSeasonBox", "requirements") + ": " + ", ".join(requirements))
 
     def calendar_not_available(self) -> None:
+        self.season = None
+        self.SeasonEndTime.stop_timer()
+        self.SeasonEndTime.TimeLab.setText(self.SeasonEndTime.name + " N/D")
         self.SeasonLabel.setText(translate("calendarSeasonBox", "season") + ": N/D")
         self.SeasonYear.setText(translate("calendarSeasonBox", "loop_number") + ": N/D")
         self.SeasonVersion.setText(translate("calendarSeasonBox", "version") + ": N/D")
         self.SeasonRequirements.setText(translate("calendarSeasonBox", "requirements") + ": N/D")
         self.reset_calendar_days()
 
-    def add_calendar_day(self, day_number: int, events: List[CalendarSeasonDayEvent]) -> None:
-        day_box = CalendarDayBox(day_number)
-        self.gridCalendarDays.addLayout(day_box.DayBox, self.gridCalendarDays.count(), 0)
-
-        first_event = events[0]
-        event_type = first_event["type"]
-        day_box.create_base_event(event_type)
-
-        # challenge or conversation to do, only 1 event
-        challenge = first_event['challenge'] if ('challenge') in first_event else ""
-        upgrade = first_event['upgrade'] if ('upgrade') in first_event else ""
-        reward = first_event['reward'] if ('reward') in first_event else ""
-        dialogue_name = first_event['dialogueName'] if ('dialogueName') in first_event else ""
-        dialogue_convo = first_event['dialogueConvo'] if ('dialogueConvo') in first_event else ""
-        day_box.add_first_event(challenge, upgrade, reward, dialogue_name, dialogue_convo)
-
-        if (event_type == "CET_REWARD" or event_type == "CET_UPGRADE"):
-            second_event = events[1]
-            challenge = second_event['challenge'] if ('challenge') in second_event else ""
-            upgrade = second_event['upgrade'] if ('upgrade') in second_event else ""
-            reward = second_event['reward'] if ('reward') in second_event else ""
-            dialogue_name = second_event['dialogueName'] if ('dialogueName') in second_event else ""
-            dialogue_convo = second_event['dialogueConvo'] if ('dialogueConvo') in second_event else ""
-            day_box.add_second_event(challenge, upgrade, reward, dialogue_name, dialogue_convo)
-
-        if (event_type == "CET_UPGRADE"):
-            third_event = events[2]
-            challenge = third_event['challenge'] if ('challenge') in third_event else ""
-            upgrade = third_event['upgrade'] if ('upgrade') in third_event else ""
-            reward = third_event['reward'] if ('reward') in third_event else ""
-            dialogue_name = third_event['dialogueName'] if ('dialogueName') in third_event else ""
-            dialogue_convo = third_event['dialogueConvo'] if ('dialogueConvo') in third_event else ""
-            day_box.add_third_event(challenge, upgrade, reward, dialogue_name, dialogue_convo)
-
-        self.alerts['CalendarsDays'].append(day_box)
-
-
     def reset_calendar_days(self) -> None:
-        i = len(self.alerts['CalendarsDays'])
-        while i > 0:
-            self.alerts['CalendarsDays'][i - 1].hide_events()
-            remove_widget(self.alerts['CalendarsDays'][i - 1].DayBox)
-            del self.alerts['CalendarsDays'][i - 1]
-            i -= 1
+        for day_box in self.alerts['CalendarsDays']:
+            self.gridCalendarDays.removeWidget(day_box.DayFrame)
+            day_box.remove()
+        self.alerts['CalendarsDays'] = []

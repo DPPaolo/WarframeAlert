@@ -1,8 +1,10 @@
 # coding=utf-8
 from unittest.mock import patch
 
+from warframeAlert.constants import warframeData
 from warframeAlert.services.optionHandlerService import OptionsHandler
-from warframeAlert.utils.gameTranslationUtils import get_node, get_enemy_name, get_simaris_target, get_item_name, \
+from warframeAlert.utils.logUtils import LogHandler
+from warframeAlert.utils.gameTranslationUtils import get_item_names, get_node, get_enemy_name, get_simaris_target, get_item_name, \
     get_faction, get_invasion_loc_tag, get_acolyte_name, get_region, get_upgrade_type, get_mission_type, \
     get_alert_info, get_alert_weapon_restriction, get_mission_from_starchart, get_map_type, get_alert_aura, \
     get_alert_fx, get_vip_agent, get_task_type, get_syndicate, get_syndicate_rank, get_bounty_job, \
@@ -589,3 +591,24 @@ class TestGameTranslationsUtils():
     def test_get_pvp_alt_desc_unknown(self) -> None:
         res = get_pvp_alt_desc("unknownType")
         assert "unknownType" == res
+
+
+class TestGetItemNames():
+
+    def test_italian_name_is_the_fallback_for_english(self) -> None:
+        with patch.dict(warframeData.ITEM_NAME_IT, {"/x/y": "Nome italiano"}), \
+                patch.object(OptionsHandler, "get_option", return_value="en"):
+            assert get_item_names(["/x/y"]) == {"/x/y": "Nome italiano"}
+
+    def test_last_part_when_unknown_everywhere(self) -> None:
+        with patch.object(OptionsHandler, "get_option", return_value="en"):
+            assert get_item_names(["/x/Unknown"]) == {"/x/Unknown": "Unknown"}
+
+    def test_unknown_name_is_reported_once_with_full_path(self) -> None:
+        name = "/Lotus/StoreItems/Test/NeverTranslatedItem"
+        with patch.object(OptionsHandler, "get_option", return_value="it"), \
+                patch("builtins.print") as console, patch.object(LogHandler, "err") as log:
+            get_item_names([name])
+            get_item_names([name, name])
+        console.assert_called_once_with("unknownItemName: " + name)
+        log.assert_called_once_with("unknownItemName: " + name)
