@@ -109,6 +109,10 @@ class EventsWidgetTab():
 
         self.eventsWidget.setLayout(self.eventGrid)
 
+        self.event_grids = {EventType.GENERAL: self.EventGrid, EventType.FOMORIAN: self.EventRazorGrid,
+                            EventType.GHOUL: self.EventCetusGrid, EventType.RECOSTRUCTION: self.EventRelayGrid,
+                            EventType.SQUAD_LINK: self.EventSquadLinkGrid}
+
     def get_widget(self) -> QtWidgets.QWidget:
         return self.eventsWidget
 
@@ -139,61 +143,58 @@ class EventsWidgetTab():
             self.reset_events()
 
     def parse_events(self, data: Goals, relay: ConstructionProjects) -> None:
-        self.reset_events()
-        if (data):
-            n_event = len(self.alerts['Goals'])
-            for events in data:
-                event_id = events['_id']['$oid']
-                found = 0
-                for event in self.alerts['Goals']:
-                    if (event.get_event_id() == event_id):
-                        found = 1
+        known = {event.get_event_id(): event for event in self.alerts['Goals']}
+        events = []
+        new_events = []
+        seen = set()
+        for goal in data or []:
+            try:
+                event_id = goal['_id']['$oid']
+                if (event_id in seen or int(goal['Expiry']['$date']['$numberLong'][:10]) <= int(timeUtils.get_local_time())):
+                    continue
+                event = known.get(event_id)
+                if (event is None or event.data != goal):
+                    new_event = create_event(event_id, goal, relay)
+                    new_event.data = goal
+                    if (event is None):
+                        new_events.append(new_event)
+                    event = new_event
+                seen.add(event_id)
+                events.append(event)
+            except Exception as er:
+                LogHandler.err(translate("eventsWidget", "eventsError") + ": " + repr(er))
+                print_traceback(translate("eventsWidget", "eventsError") + ": " + repr(er))
 
-                if (found == 0):
-                    temp = create_event(event_id, events, relay)
-                    self.alerts['Goals'].append(temp)
-                    del temp
+        self.show_events(events)
+        for event in new_events:
+            NotificationService.send_notification(self.get_event_title(event), event.get_title(), event.get_image())
 
-            self.add_events(n_event)
+    def get_event_title(self, event: Event) -> str:
+        event_type = event.get_event_type()
+        if (event_type == EventType.FOMORIAN):
+            if (event.get_faction() == "Corpus"):
+                return translate("eventsWidget", "newRazorbackEvent")
+            return translate("eventsWidget", "newFomorianEvent")
+        if (event_type == EventType.GHOUL):
+            return translate("eventsWidget", "newCetusEvent")
+        if (event_type == EventType.RECOSTRUCTION):
+            return translate("eventsWidget", "newReconstructionEvent")
+        if (event_type == EventType.SQUAD_LINK):
+            return translate("eventsWidget", "newSquadLinkEvent")
+        return translate("eventsWidget", "newEvent")
 
-    def add_events(self, n_event: int) -> None:
-        title = translate("eventsWidget", "newEvent")
-        for i in range(n_event, len(self.alerts['Goals'])):
-            if (self.alerts['Goals'][i].get_event_type() == EventType.GENERAL):
-                self.EventGrid.addLayout(self.alerts['Goals'][i].TAEventBox, self.EventGrid.count(), 0)
-            elif (self.alerts['Goals'][i].get_event_type() == EventType.FOMORIAN):
-                self.EventRazorGrid.addLayout(self.alerts['Goals'][i].TAEventBox, self.EventRazorGrid.count(), 0)
-                if (self.alerts['Goals'][i].get_faction() == "Corpus"):
-                    title = translate("eventsWidget", "newRazorbackEvent")
-                else:
-                    title = translate("eventsWidget", "newFomorianEvent")
-            elif (self.alerts['Goals'][i].get_event_type() == EventType.GHOUL):
-                self.EventCetusGrid.addLayout(self.alerts['Goals'][i].TAEventBox, self.EventCetusGrid.count(), 0)
-                title = translate("eventsWidget", "newCetusEvent")
-            elif (self.alerts['Goals'][i].get_event_type() == EventType.RECOSTRUCTION):
-                self.EventRelayGrid.addLayout(self.alerts['Goals'][i].TAEventBox, self.EventRelayGrid.count(), 0)
-                title = translate("eventsWidget", "newReconstructionEvent")
-            elif (self.alerts['Goals'][i].get_event_type() == EventType.SQUAD_LINK):
-                self.EventSquadLinkGrid.addLayout(self.alerts['Goals'][i].TAEventBox,
-                                                  self.EventSquadLinkGrid.count(), 0)
-                title = translate("eventsWidget", "newSquadLinkEvent")
-
-            NotificationService.send_notification(
-                title,
-                self.alerts['Goals'][i].get_title(),
-                self.alerts['Goals'][i].get_image())
+    def show_events(self, events: list) -> None:
+        for event in self.alerts['Goals']:
+            self.event_grids[event.get_event_type()].removeWidget(event.EventFrame)
+            if (event not in events):
+                event.remove()
+        self.alerts['Goals'] = events
+        for event in events:
+            grid = self.event_grids[event.get_event_type()]
+            grid.addWidget(event.EventFrame, grid.count(), 0)
 
     def reset_events(self) -> None:
-        cancelled = []
-        for i in range(0, len(self.alerts['Goals'])):
-            if (self.alerts['Goals'][i].is_expired()):
-                cancelled.append(i)
-        i = len(cancelled)
-        while i > 0:
-            self.alerts['Goals'][cancelled[i - 1]].hide()
-            remove_widget(self.alerts['Goals'][cancelled[i - 1]].TAEventBox)
-            del self.alerts['Goals'][cancelled[i - 1]]
-            i -= 1
+        self.show_events([])
 
     def parse_prime_vault_traders(self, data: PrimeVaultTraders) -> None:
         self.reset_prime_vault_traders()
@@ -235,46 +236,25 @@ class EventsWidgetTab():
             i -= 1
 
     def update_tab(self) -> None:
-        alerts_length = self.alertWidget.get_length()
-        events_length = len(self.alerts['Goals'])
-        vault_events_length = len(self.vault_traders['VaultTraders'])
-        self.EventTabber.insertTab(0, self.AlertScrollBar, translate("eventsWidget", "alerts"))
-        if (not (alerts_length > 0)):
-            self.EventTabber.removeTab(self.EventTabber.indexOf(self.AlertScrollBar))
-
-        if (events_length > 0):
-            self.EventTabber.insertTab(1, self.EventScrollBarA, translate("eventsWidget", "genericEvent"))
-            self.EventTabber.insertTab(2, self.EventScrollBarB, translate("eventsWidget", "fomorian"))
-            self.EventTabber.insertTab(3, self.EventScrollBarC, translate("eventsWidget", "ghoul"))
-            self.EventTabber.insertTab(4, self.EventScrollBarD, translate("eventsWidget", "reconstruction"))
-            self.EventTabber.insertTab(5, self.EventScrollBarE, translate("eventsWidget", "squadLink"))
-
-            n_events = n_fomorian = n_cetus = n_relay = n_squad_link = 0
-            for i in range(0, events_length):
-                if (self.alerts['Goals'][i].get_event_type() == EventType.GENERAL):
-                    n_events += 1
-                elif (self.alerts['Goals'][i].get_event_type() == EventType.FOMORIAN):
-                    n_fomorian += 1
-                elif (self.alerts['Goals'][i].get_event_type() == EventType.GHOUL):
-                    n_cetus += 1
-                elif (self.alerts['Goals'][i].get_event_type() == EventType.RECOSTRUCTION):
-                    n_relay += 1
-                elif (self.alerts['Goals'][i].get_event_type() == EventType.SQUAD_LINK):
-                    n_squad_link += 1
-            if (not (n_events > 0)):
-                self.EventTabber.removeTab(self.EventTabber.indexOf(self.EventScrollBarA))
-            if (not (n_fomorian > 0)):
-                self.EventTabber.removeTab(self.EventTabber.indexOf(self.EventScrollBarB))
-            if (not (n_cetus > 0)):
-                self.EventTabber.removeTab(self.EventTabber.indexOf(self.EventScrollBarC))
-            if (not (n_relay > 0)):
-                self.EventTabber.removeTab(self.EventTabber.indexOf(self.EventScrollBarD))
-            if (not (n_squad_link > 0)):
-                self.EventTabber.removeTab(self.EventTabber.indexOf(self.EventScrollBarE))
-
-        self.EventTabber.insertTab(6, self.EventScrollBarF, translate("eventsWidget", "vaultTrader"))
-        if (not (vault_events_length > 0)):
-            self.EventTabber.removeTab(self.EventTabber.indexOf(self.EventScrollBarF))
+        counts = {event_type: 0 for event_type in self.event_grids}
+        for event in self.alerts['Goals']:
+            counts[event.get_event_type()] += 1
+        tabs = [(self.AlertScrollBar, "alerts", self.alertWidget.get_length()),
+                (self.EventScrollBarA, "genericEvent", counts[EventType.GENERAL]),
+                (self.EventScrollBarB, "fomorian", counts[EventType.FOMORIAN]),
+                (self.EventScrollBarC, "ghoul", counts[EventType.GHOUL]),
+                (self.EventScrollBarD, "reconstruction", counts[EventType.RECOSTRUCTION]),
+                (self.EventScrollBarE, "squadLink", counts[EventType.SQUAD_LINK]),
+                (self.EventScrollBarF, "vaultTrader", len(self.vault_traders['VaultTraders']))]
+        position = 0
+        for widget, title, count in tabs:
+            index = self.EventTabber.indexOf(widget)
+            if (count > 0):
+                if (index == -1):
+                    self.EventTabber.insertTab(position, widget, translate("eventsWidget", title))
+                position += 1
+            elif (index != -1):
+                self.EventTabber.removeTab(index)
 
 
 def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
@@ -289,10 +269,7 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
     end = event['Expiry']['$date']['$numberLong']
     if ('Personal' in event):
         personal = bool_to_yes_no(event['Personal'])
-    if ('Count' in event):
-        count = event['Count']
-    else:
-        count = 0
+    count = event.get('Count', 0)
     name = event['Tag']
     desc = gameTranslationUtils.get_item_name_en(event['Desc'])
     if ('ToolTip' in event):
@@ -364,19 +341,13 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
             upgrade_ids += upgrade['$oid'] + ","
         upgrade_ids = upgrade_ids[:-1]
     if ('RegionDrops' in event):
-        for i in range(0, len(event['RegionDrops'])):
-            region_drop += get_item_name(event['RegionDrops'][i])
-            if (i < len(event['RegionDrops'])):
-                region_drop += "\n"
+        region_drop = bool(event['RegionDrops'])
     if ('ArchwingDrops' in event):
-        for i in range(0, len(event['ArchwingDrops'])):
-            archwing_drop += get_item_name(event['ArchwingDrops'][i])
-            if (i < len(event['ArchwingDrops'])):
-                archwing_drop += "\n"
+        archwing_drop = bool(event['ArchwingDrops'])
     if ('Best' in event):
         best = bool_to_yes_no(event['Best'])
     if ('ScoreTagBlocksGuildTierChanges' in event):
-        score_block_guilds = bool_to_yes_no(event['Best'] if 'Best' in event else False)
+        score_block_guilds = bool_to_yes_no(event['ScoreTagBlocksGuildTierChanges'])
 
     # Clan Event Data
     req_node: Tuple[str, str] = ("", "")
@@ -413,7 +384,7 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
     if ('Metadata' in event):
         metadata = event['Metadata']
 
-    if (health):
+    if ('HealthPct' in event):
         temp = ScoreEvent(event_id)
         temp.set_perc_att(health, att_node)
         temp.set_score_data(score, best)
@@ -424,13 +395,15 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
             temp.set_event_type(EventType.GHOUL)
         else:
             temp.set_event_type(EventType.GENERAL)
+            if ('Goal' in event):
+                temp.set_score_progress(count, event['Goal'], event.get('InterimGoals', []), event.get('ScoreVar', ""))
     elif (len(clan_goal) != 0):
         temp = ClanEvent(event_id, req_node)
         temp.set_clan_score(clan_goal)
     elif (relay_reconstruction):
         task = get_reconstruction_task(name, relay)
         temp = ReconstructionRelayEvent(event_id)
-        temp.add_relay_reconstruction(regions, relay_node, task)
+        temp.add_relay_reconstruction(event.get('Regions', []), relay_node, task)
         temp.set_event_type(EventType.RECOSTRUCTION)
     elif (alt_activation and alt_expiry):
         temp = SquadLinkEvent(event_id)
@@ -441,16 +414,22 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
         temp = Event(event_id)
 
     temp.set_event_name(name, desc, tooltip, icon, stratos_present)
-    temp.set_event_info(init, end, count, personal, clamp_score, emblem, transmission, community)
+    description = ""
+    if ('ToolTip' in event):
+        description = get_item_name_en(event['ToolTip'])
+        if (description == get_last_item_with_backslash(event['ToolTip'])):
+            description = ""
+    temp.set_event_description(description)
+    temp.set_event_info(init, end, personal, clamp_score, emblem, transmission, community)
     temp.set_optional_field(regions, success, faction, req_item, roaming_vip, req_mis)
 
     # Hub Event Data
     if ('ContinuousHubEvent' in event):
         hub = event['ContinuousHubEvent']
         hub = create_hub_event(hub)
-        if (archwing_drop != ""):
+        if (archwing_drop):
             tag_h = translate("eventsWidget", "razorbackHubEvent")
-        elif (region_drop != ""):
+        elif (region_drop):
             tag_h = translate("eventsWidget", "fomorianHubEvent")
         else:
             tag_h = translate("eventsWidget", "hubEvent")
@@ -505,7 +484,7 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
     if ('Goal' in event):
         goal.append(event['Goal'])
     if ('BonusGoal' in event):
-        goal.append(event['Goal'])
+        goal.append(event['BonusGoal'])
 
     if ('InterimRewards' in event):
         for tempReward in event['InterimRewards']:
@@ -531,18 +510,16 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
 
     temp.add_event_object(EmptySpace().SpaceBox)
 
-    if (g_len == r_len):
-        if (g_len != n_len):
-            for i in range(n_len, g_len):
-                node.append(node[0])
-        if (g_len != req_len):
-            for i in range(req_len, g_len):
-                req.append(req[0])
-        for i in range(0, g_len):
-            event_rew = EventReward(i + 1)
-            event_rew.set_reward_data(rew[i], node[i], goal[i], req[i], mission_interval, mission_map_rotation)
-            temp.add_event_object(event_rew.TAVBox)
-            temp.add_event_object(EmptySpace().SpaceBox)
+    rewards_grid = QtWidgets.QGridLayout()
+    rewards_grid.setHorizontalSpacing(30)
+    rewards_grid.setVerticalSpacing(10)
+    for i in range(0, r_len):
+        event_rew = EventReward(i + 1)
+        event_rew.set_reward_data(rew[i], node[i] if i < n_len else (node[0] if n_len else ("", "")),
+                                  goal[i] if i < g_len else "N/D", req[i] if i < req_len else req[0],
+                                  mission_interval, mission_map_rotation)
+        rewards_grid.addLayout(event_rew.TAVBox, i // 2, i % 2)
+    temp.add_event_object(rewards_grid)
 
     # LogHandler.debug("Evento: " + name)
     # LogHandler.debug("Numero Goal: " + str(g_len))

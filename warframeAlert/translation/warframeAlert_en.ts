@@ -728,11 +728,6 @@
         <translation>Required Item for the event</translation>
     </message>
     <message>
-        <location filename="../components/common/Event.py" line="151"/>
-        <source>numEvent</source>
-        <translation>Re-presentation of the event number</translation>
-    </message>
-    <message>
         <location filename="../components/common/Event.py" line="153"/>
         <source>transmission</source>
         <translation>Active Transmission</translation>
@@ -773,12 +768,12 @@
     <message>
         <location filename="../components/common/EventReward.py" line="17"/>
         <source>scoreRequired</source>
-        <translation>Score required to get the reward</translation>
+        <translation>Score required</translation>
     </message>
     <message>
         <location filename="../components/common/EventReward.py" line="19"/>
         <source>scoreRequiredUnlock</source>
-        <translation>Score required to unlock the mission</translation>
+        <translation>Score to unlock</translation>
     </message>
     <message>
         <location filename="../components/common/EventReward.py" line="52"/>
@@ -884,7 +879,7 @@
     <message>
         <location filename="../components/tab/EventsWidgetTab.py" line="246"/>
         <source>genericEvent</source>
-        <translation>Tactical Alerts</translation>
+        <translation>Events</translation>
     </message>
     <message>
         <location filename="../components/tab/EventsWidgetTab.py" line="247"/>

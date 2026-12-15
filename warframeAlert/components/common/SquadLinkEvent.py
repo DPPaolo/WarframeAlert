@@ -77,6 +77,11 @@ class SquadLinkEvent(Event):
         extra_text += translate("squadLinkEvent", "pauseAutoScheduling") + ": " + pause_scheduling
         self.TASquadExtra.setText(extra_text)
 
+    def remove(self) -> None:
+        self.TAWaveEnd.stop_timer()
+        self.TANextWaveInit.stop_timer()
+        super().remove()
+
     def hide(self) -> None:
         self.TAWaveEndLab.hide()
         self.TAWaveEnd.hide()

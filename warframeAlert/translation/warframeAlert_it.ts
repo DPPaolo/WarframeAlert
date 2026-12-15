@@ -728,11 +728,6 @@
         <translation>Item Richiesto per l&apos;evento</translation>
     </message>
     <message>
-        <location filename="../components/common/Event.py" line="151"/>
-        <source>numEvent</source>
-        <translation>Riproposizione dell&apos;evento numero</translation>
-    </message>
-    <message>
         <location filename="../components/common/Event.py" line="153"/>
         <source>transmission</source>
         <translation>Trasmissione Attiva</translation>
@@ -773,12 +768,12 @@
     <message>
         <location filename="../components/common/EventReward.py" line="17"/>
         <source>scoreRequired</source>
-        <translation>Punteggio richiesto per ottenere la ricompensa</translation>
+        <translation>Punteggio richiesto</translation>
     </message>
     <message>
         <location filename="../components/common/EventReward.py" line="19"/>
         <source>scoreRequiredUnlock</source>
-        <translation>Punteggio richiesto per sbloccare la missione</translation>
+        <translation>Punteggio per sbloccare</translation>
     </message>
     <message>
         <location filename="../components/common/EventReward.py" line="52"/>
@@ -884,7 +879,7 @@
     <message>
         <location filename="../components/tab/EventsWidgetTab.py" line="246"/>
         <source>genericEvent</source>
-        <translation>Allerte Tattiche</translation>
+        <translation>Eventi</translation>
     </message>
     <message>
         <location filename="../components/tab/EventsWidgetTab.py" line="247"/>

@@ -4,6 +4,7 @@ from typing import List
 from PyQt6 import QtWidgets
 
 from warframeAlert.components.common.Event import Event
+from warframeAlert.components.common.MilestoneProgressBar import MilestoneProgressBar, format_number
 from warframeAlert.services.translationService import translate
 
 
@@ -18,7 +19,7 @@ class ScoreEvent(Event):
         self.TABestLab = QtWidgets.QLabel(translate("scoreEvent", "bestScore") + ": ")
         self.TABest = QtWidgets.QLabel("N/D")
 
-        self.TAPerAtt = QtWidgets.QProgressBar()
+        self.TAPerAtt = MilestoneProgressBar()
 
         self.TABarBox1 = QtWidgets.QHBoxLayout()
         self.TABarBox2 = QtWidgets.QHBoxLayout()
@@ -49,10 +50,19 @@ class ScoreEvent(Event):
         else:
             self.TAPerAtt.setValue(int(val))
             self.TAPerAtt.setToolTip(str(val))
-        if (att_node != ""):
+        if (att_node[0] != ""):
             self.TANodeAtt.setText(att_node[0])
         else:
             self.TANodeAtt.hide()
+
+    def set_score_progress(self, score: int | float, goal: int | float, milestones: List[int | float],
+                           score_name: str) -> None:
+        maximum = max(goal, 1)
+        self.TAPerAtt.setMaximum(int(maximum))
+        self.TAPerAtt.setValue(int(min(max(score, 0), maximum)))
+        self.TAPerAtt.setFormat(format_number(score) + " / " + format_number(goal))
+        self.TAPerAtt.set_milestones(milestones)
+        self.TAPerAtt.setToolTip((score_name + ": " if score_name else "") + format_number(score))
 
     def set_score_data(self, score: str, best: str) -> None:
         self.TAScore.setText(str(score))

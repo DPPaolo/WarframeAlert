@@ -26,6 +26,7 @@ class Event():
 
     def __init__(self, event_id: str) -> None:
         self.event_id = event_id
+        self.data = None
         self.icon = ""
         self.event_type = EventType.GENERAL
 
@@ -59,7 +60,15 @@ class Event():
         self.TAInfoBox = QtWidgets.QVBoxLayout()
         self.TABaseInfoBox = QtWidgets.QHBoxLayout()
         self.TADescVBox = QtWidgets.QVBoxLayout()
-        self.TAEventBox = QtWidgets.QHBoxLayout()
+        self.EventFrame = QtWidgets.QFrame()
+        self.EventFrame.setObjectName("eventCard")
+        self.EventFrame.setStyleSheet("QFrame#eventCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
+        self.EventFrame.setSizePolicy(QtWidgets.QSizePolicy.Policy.Preferred, QtWidgets.QSizePolicy.Policy.Maximum)
+        self.TAEventBox = QtWidgets.QHBoxLayout(self.EventFrame)
+        self.EventDesc = QtWidgets.QLabel("")
+        self.EventDesc.setWordWrap(True)
+        self.EventDesc.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        self.EventDesc.hide()
 
         self.TADescBox1 = QtWidgets.QHBoxLayout()
         self.TADescBox2 = QtWidgets.QHBoxLayout()
@@ -98,6 +107,7 @@ class Event():
 
         self.TAInfoBox.addStretch()
         self.TAInfoBox.addLayout(self.TADescBox1)
+        self.TAInfoBox.addWidget(self.EventDesc)
         self.TAInfoBox.addLayout(self.TADescBox2)
         self.TAInfoBox.addLayout(self.TADescBox3)
         self.TAInfoBox.addLayout(self.TADescBox4)
@@ -143,16 +153,21 @@ class Event():
         else:
             self.EventName.setText(event_name)
 
-    def set_event_info(self, init: str, end: int, count: int, personal: str, score: str,
+    def set_event_description(self, description: str) -> None:
+        self.EventDesc.setText(description)
+        self.EventDesc.setVisible(description != "")
+
+    def set_event_info(self, init: str, end: int, personal: str, score: str,
                        emblem: str, transmission: str, community: str) -> None:
         self.EventInit.setText(init)
         self.EventEnd.set_countdown(end[:10])
         self.EventEnd.start()
-        name_tooltip = translate("event", "numEvent") + " " + str(count+1)
+        lines = []
         if (transmission != ""):
-            name_tooltip += "\n" + translate("event", "transmission") + ": " + transmission
+            lines.append(translate("event", "transmission") + ": " + transmission)
         if (community):
-            name_tooltip += "\n" + translate("event", "community") + ": " + community
+            lines.append(translate("event", "community") + ": " + community)
+        name_tooltip = "\n".join(lines)
         self.EventNameLab.setToolTip(name_tooltip)
         self.EventName.setToolTip(name_tooltip)
         self.EventPer.setText(personal)
@@ -215,6 +230,11 @@ class Event():
 
     def get_image(self) -> QtGui.QPixmap:
         return self.EventImg.pixmap
+
+    def remove(self) -> None:
+        self.EventEnd.stop_timer()
+        self.EventFrame.hide()
+        self.EventFrame.setParent(None)
 
     def hide(self) -> None:
         self.EventNameLab.hide()
