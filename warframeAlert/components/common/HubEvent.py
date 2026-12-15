@@ -33,7 +33,10 @@ class HubEvent():
         self.HubName.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.HubName.setFont(font)
 
-        self.HubBox = QtWidgets.QVBoxLayout()
+        self.HubFrame = QtWidgets.QFrame()
+        self.HubFrame.setObjectName("hubCard")
+        self.HubBox = QtWidgets.QVBoxLayout(self.HubFrame)
+        self.HubBox.setContentsMargins(0, 0, 0, 0)
 
         hub_h_box1 = QtWidgets.QHBoxLayout()
         hub_h_box2 = QtWidgets.QHBoxLayout()
@@ -66,15 +69,25 @@ class HubEvent():
         self.HubBox.addLayout(hub_h_box4)
         self.HubEnd.TimeOut.connect(self.hide)
 
-    def set_hub_event_data(self, init: str, end: int, tag: str, node: tuple[str, str],
-                           cinematic: str, interval: int, cycle: int, transmission: str) -> None:
+    def enable_border(self) -> None:
+        self.HubFrame.setStyleSheet("QFrame#hubCard { border: 1px solid #6b6b6b; border-radius: 6px; }")
+        self.HubBox.setContentsMargins(8, 8, 8, 8)
+
+    def set_hub_event_data(self, init: str, end: str, tag: str, node: tuple[str, str],
+                           cinematic: str, interval: int | None, cycle: int | None, transmission: str) -> None:
         self.HubInit.setText(init)
         self.HubName.setText(tag)
         self.HubNode.setText(node[0] + " " + node[1])
         self.HubCinematic.setText(cinematic)
-        self.HubRepeatCycle.setText(str(interval) + " " + translate("hubEvent", "seconds"))
-        self.HubCycle.setText(str(cycle) + " " + translate("hubEvent", "seconds"))
+        seconds = " " + translate("hubEvent", "seconds")
+        self.HubRepeatCycle.setText(str(interval) + seconds)
+        self.HubCycle.setText(str(cycle) + seconds)
         self.HubTransmission.setText(transmission)
+        for visible, widgets in ((interval is not None, (self.HubRepeatCycleLab, self.HubRepeatCycle)),
+                                 (cycle is not None, (self.HubCycleLab, self.HubCycle)),
+                                 (transmission != "", (self.HubTransmissionLab, self.HubTransmission))):
+            for widget in widgets:
+                widget.setVisible(visible)
 
         self.HubEnd.set_countdown(end[:10])
         self.HubEnd.start()
@@ -85,58 +98,39 @@ class HubEvent():
     def get_name(self) -> str:
         return self.HubName.text()
 
+    def remove(self) -> None:
+        self.HubEnd.stop_timer()
+        self.HubFrame.hide()
+        self.HubFrame.setParent(None)
+
     def hide(self) -> None:
-        self.HubName.hide()
-        self.HubInit.hide()
-        self.HubInitLab.hide()
-        self.HubEnd.hide()
-        self.HubEndLab.hide()
-        self.HubNodeLab.hide()
-        self.HubNode.hide()
-        self.HubCinematicLab.hide()
-        self.HubCinematic.hide()
-        self.HubRepeatCycleLab.hide()
-        self.HubRepeatCycle.hide()
-        self.HubCycleLab.hide()
-        self.HubCycle.hide()
-        self.HubTransmissionLab.hide()
-        self.HubTransmission.hide()
+        self.HubFrame.hide()
 
     def is_expired(self) -> bool:
         return (int(self.HubEnd.get_time()) - int(timeUtils.get_local_time())) < 0
 
 
 def create_hub_event(hub: HubEventData) -> HubEvent:
+    now = int(timeUtils.get_local_time())
     try:
         init = timeUtils.get_time(hub['Activation']['$date']['$numberLong'])
+    except KeyError:
+        init = timeUtils.get_time(str(now * 1000))
+    try:
         end = hub['Expiry']['$date']['$numberLong']
     except KeyError:
-        init = str((int(timeUtils.get_local_time()))*1000)
-        end = str((int(timeUtils.get_local_time()) + 3600)*1000)
+        end = str((now + 3600) * 1000)
     try:
         node = get_node(hub['Node'])
     except KeyError:
         node = (translate("hubEvent", "none"), "")
-    if ('CinematicTag' in hub):
-        cinematic = hub['CinematicTag']
-    else:
-        cinematic = translate("hubEvent", "none")
-    try:
-        tag = hub['Tag']
-    except KeyError:
-        tag = translate("hubEvent", "eventNoName")
-    interval = hub['RepeatInterval']
-    if ('CycleFrequency' in hub):
-        cycle = hub['CycleFrequency']
-    else:
-        cycle = 0
-    if ('Transmissions' in hub):
-        transmission = hub['Transmissions'][0]
-        for i in range(1, len(hub['Transmissions'])):
-            transmission += "\n" + hub['Transmissions'][i]
-    else:
-        transmission = hub['Transmission']
+    cinematic = hub.get('CinematicTag', translate("hubEvent", "none"))
+    tag = hub.get('Tag', translate("hubEvent", "eventNoName"))
+    transmissions = hub.get('Transmissions', [])
+    if ('Transmission' in hub):
+        transmissions = transmissions + [hub['Transmission']]
 
     temp = HubEvent()
-    temp.set_hub_event_data(init, end, tag, node, cinematic, interval, cycle, transmission)
+    temp.set_hub_event_data(init, end, tag, node, cinematic, hub.get('RepeatInterval'), hub.get('CycleFrequency'),
+                            "\n".join(transmissions))
     return temp

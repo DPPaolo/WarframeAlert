@@ -436,7 +436,7 @@ def create_event(event_id: str, event: Goal, relay: ConstructionProjects) \
         hub.set_hub_name(tag_h)
 
         temp.add_event_object(EmptySpace().SpaceBox)
-        temp.add_event_object(hub.HubBox)
+        temp.add_event_widget(hub.HubFrame)
 
     # Bounty Data
     if ('PreviousJobs' in event):

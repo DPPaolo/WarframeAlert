@@ -241,3 +241,11 @@ class TestEventDetails():
         base = bar.sizeHint().height()
         bar.set_milestones([5, 25])
         assert bar.sizeHint().height() > base
+
+    def test_hub_event_inside_event(self) -> None:
+        hub = {'Tag': "HubTag", 'Activation': create_date(-60), 'Expiry': create_date(600), 'Node': "SolNode129",
+               'RepeatInterval': 600, 'CycleFrequency': 60, 'Transmissions': ["line one", "line two"]}
+        event = create_event("1", create_goal("1", ContinuousHubEvent=hub), [])
+        texts = get_texts(event)
+        assert "hubEvent" in texts
+        assert "line one\nline two" in texts

@@ -1484,6 +1484,11 @@
         <source>start</source>
         <translation>Iniziato il</translation>
     </message>
+    <message>
+        <location filename="../components/widget/HubWidget.py" line="1"/>
+        <source>hubEventError</source>
+        <translation>Errore nell&apos;evento hub</translation>
+    </message>
 </context>
 <context>
     <name>hubWidget</name>

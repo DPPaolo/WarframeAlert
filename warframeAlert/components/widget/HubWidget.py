@@ -1,11 +1,13 @@
 # coding=utf-8
+import json
+
 from PyQt6 import QtWidgets, QtCore
 
-from warframeAlert.components.common.HubEvent import create_hub_event
+from warframeAlert.components.common.HubEvent import create_hub_event, HubEvent
 from warframeAlert.constants.warframeTypes import HubEvents
 from warframeAlert.services.translationService import translate
-from warframeAlert.utils import timeUtils
-from warframeAlert.utils.commonUtils import remove_widget
+from warframeAlert.utils.commonUtils import print_traceback
+from warframeAlert.utils.logUtils import LogHandler
 
 
 class HubWidget:
@@ -31,46 +33,43 @@ class HubWidget:
         return self.hubWidget
 
     def parse_hub_event(self, json_data: HubEvents) -> None:
-        self.reset_hub_event()
-        n_hub = len(self.data['HubEvents'])
-        if (json_data):
-            for hub in json_data:
-                end = hub['Expiry']['$date']['$numberLong']
-                try:
-                    tag = hub['Tag']
-                except KeyError:
-                    tag = translate("hubEvent", "eventNoName")
-                remaining_time = int(end[:10]) - int(timeUtils.get_local_time())
-                if (remaining_time > 0):
-                    found = 0
-                    for hub_event in self.data['HubEvents']:
-                        if (hub_event.get_name() == tag):
-                            found = 1
+        known = {hub_event.key: hub_event for hub_event in self.data['HubEvents']}
+        hub_events = []
+        seen = set()
+        for hub in json_data or []:
+            try:
+                key = json.dumps(hub, sort_keys=True)
+                if (key in seen):
+                    continue
+                hub_event = known.get(key)
+                if (hub_event is None):
+                    hub_event = create_hub_event(hub)
+                    hub_event.key = key
+                    hub_event.enable_border()
+                    hub_event.HubEnd.TimeOut.connect(self.remove_expired_hub_events)
+                if (hub_event.is_expired()):
+                    continue
+                seen.add(key)
+                hub_events.append(hub_event)
+            except Exception as er:
+                LogHandler.err(translate("hubEvent", "hubEventError") + ": " + repr(er))
+                print_traceback(translate("hubEvent", "hubEventError") + ": " + repr(er))
 
-                    if (found == 0):
-                        temp = create_hub_event(hub)
-                        self.data['HubEvents'].append(temp)
-                        del temp
+        self.show_hub_events(hub_events)
 
-        self.add_hub_event(n_hub)
+    def show_hub_events(self, hub_events: list[HubEvent]) -> None:
+        for hub_event in self.data['HubEvents']:
+            self.gridHub.removeWidget(hub_event.HubFrame)
+            if (hub_event not in hub_events):
+                hub_event.remove()
+        hub_events = sorted(hub_events, key=lambda item: int(item.HubEnd.get_time()))
+        self.data['HubEvents'] = hub_events
+        for i in range(0, len(hub_events)):
+            self.gridHub.addWidget(hub_events[i].HubFrame, i + 1, 0)
+        self.NoHubLab.setVisible(len(hub_events) == 0)
 
-    def add_hub_event(self, n_hub: int) -> None:
-        for i in range(n_hub, len(self.data['HubEvents'])):
-            if (not self.data['HubEvents'][i].is_expired()):
-                self.gridHub.addLayout(self.data['HubEvents'][i].HubBox, self.gridHub.count(), 0)
-
-        if (len(self.data['HubEvents']) > 0):
-            self.NoHubLab.hide()
+    def remove_expired_hub_events(self) -> None:
+        self.show_hub_events([hub_event for hub_event in self.data['HubEvents'] if not hub_event.is_expired()])
 
     def reset_hub_event(self) -> None:
-        self.NoHubLab.show()
-        cancelled_hub_event = []
-        for i in range(0, len(self.data['HubEvents'])):
-            if (self.data['HubEvents'][i].is_expired()):
-                cancelled_hub_event.append(i)
-        i = len(cancelled_hub_event)
-        while i > 0:
-            self.data['HubEvents'][cancelled_hub_event[i-1]].hide()
-            remove_widget(self.data['HubEvents'][cancelled_hub_event[i-1]].HubBox)
-            del self.data['HubEvents'][cancelled_hub_event[i-1]]
-            i -= 1
+        self.show_hub_events([])
